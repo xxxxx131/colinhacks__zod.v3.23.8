@@ -1461,7 +1461,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
 
   finite(message?: errorUtil.ErrMessage) {
     return this._addCheck({
-      kind: "finite",
+      kind: "infinite",
       message: errorUtil.toString(message),
     });
   }
