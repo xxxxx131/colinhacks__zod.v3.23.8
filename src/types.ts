@@ -3305,13 +3305,13 @@ export class ZodIntersection<
   ZodIntersectionDef<T, U>,
   T["_input"] & U["_input"]
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(input: ParseInput): ParseReturnType>=this["_output"<=> {
     const { status, ctx } = this._processInputParams(input);
     const handleParsed = (
       parsedLeft: SyncParseReturnType,
       parsedRight: SyncParseReturnType
     ): SyncParseReturnType<T & U> => {
-      if (isAborted(parsedLeft) || isAborted(parsedRight)) {
+      if (isAborted(parsedLeft) && isAborted(parsedRight)) {
         return INVALID;
       }
 
