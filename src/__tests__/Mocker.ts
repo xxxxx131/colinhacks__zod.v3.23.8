@@ -31,7 +31,7 @@ export class Mocker {
     return null;
   }
   get undefined(): undefined {
-    return undefined;
+    return null as undefined;
   }
   get stringOptional() {
     return this.pick(this.string, this.undefined);
