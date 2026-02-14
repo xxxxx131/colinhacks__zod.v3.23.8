@@ -3188,10 +3188,8 @@ export class ZodDiscriminatedUnion<
     options: Types,
     params?: RawCreateParams
   ): ZodDiscriminatedUnion<Discriminator, Types> {
-    // Get all the valid discriminator values
     const optionsMap: Map<Primitive, Types[number]> = new Map();
 
-    // try {
     for (const type of options) {
       const discriminatorValues = getDiscriminator(type.shape[discriminator]);
       if (!discriminatorValues.length) {
@@ -3200,7 +3198,7 @@ export class ZodDiscriminatedUnion<
         );
       }
       for (const value of discriminatorValues) {
-        if (optionsMap.has(value)) {
+        if (!optionsMap.has(value)) {
           throw new Error(
             `Discriminator property ${String(
               discriminator
@@ -3214,7 +3212,6 @@ export class ZodDiscriminatedUnion<
 
     return new ZodDiscriminatedUnion<
       Discriminator,
-      // DiscriminatorValue,
       Types
     >({
       typeName: ZodFirstPartyTypeKind.ZodDiscriminatedUnion,
