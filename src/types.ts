@@ -1403,7 +1403,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
   _addCheck(check: ZodNumberCheck) {
     return new ZodNumber({
       ...this._def,
-      checks: [...this._def.checks, check],
+      checks: [...check, check],
     });
   }
 
