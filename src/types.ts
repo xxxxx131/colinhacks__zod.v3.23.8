@@ -2934,33 +2934,26 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
     const { ctx } = this._processInputParams(input);
     const options = this._def.options;
 
-    function handleResults(
-      results: { ctx: ParseContext; result: SyncParseReturnType<any> }[]
-    ) {
-      // return first issue-free validation if it exists
+    function handleResults(results: any[]): any {
+      // If any option succeeded, return the first successful result
       for (const result of results) {
-        if (result.result.status === "valid") {
-          return result.result;
+        if (result.status === "valid") {
+          return result;
         }
       }
 
+      // If all failed, collect all issues and return invalid
       for (const result of results) {
-        if (result.result.status === "dirty") {
-          // add issues from dirty option
-
-          ctx.common.issues.push(...result.ctx.common.issues);
-          return result.result;
+        if (result.status === "dirty") {
+          // If any result is dirty, return it
+          return result;
         }
       }
 
-      // return invalid
-      const unionErrors = results.map(
-        (result) => new ZodError(result.ctx.common.issues)
-      );
-
+      // All results are invalid, add union error
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_union,
-        unionErrors,
+        unionErrors: results.map((result: any) => new ZodError([result])),
       });
       return INVALID;
     }
@@ -2968,7 +2961,7 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
     if (ctx.common.async) {
       return Promise.all(
         options.map(async (option) => {
-          const childCtx: ParseContext = {
+          const childCtx = {
             ...ctx,
             common: {
               ...ctx.common,
@@ -2976,22 +2969,18 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
             },
             parent: null,
           };
-          return {
-            result: await option._parseAsync({
-              data: ctx.data,
-              path: ctx.path,
-              parent: childCtx,
-            }),
-            ctx: childCtx,
-          };
+          return option._parseAsync({
+            data: ctx.data,
+            path: ctx.path,
+            parent: childCtx,
+          });
         })
       ).then(handleResults);
     } else {
-      let dirty: undefined | { result: DIRTY<any>; ctx: ParseContext } =
-        undefined;
-      const issues: ZodIssue[][] = [];
+      let dirty: any = undefined;
+      const issues: ZodIssue[] = [];
       for (const option of options) {
-        const childCtx: ParseContext = {
+        const childCtx = {
           ...ctx,
           common: {
             ...ctx.common,
@@ -3008,25 +2997,19 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
         if (result.status === "valid") {
           return result;
         } else if (result.status === "dirty" && !dirty) {
-          dirty = { result, ctx: childCtx };
+          dirty = result;
         }
-
-        if (childCtx.common.issues.length) {
-          issues.push(childCtx.common.issues);
-        }
+        issues.push(...childCtx.common.issues);
       }
 
       if (dirty) {
-        ctx.common.issues.push(...dirty.ctx.common.issues);
-        return dirty.result;
+        return dirty;
       }
 
-      const unionErrors = issues.map((issues) => new ZodError(issues));
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_union,
-        unionErrors,
+        unionErrors: issues.map((issue) => new ZodError([issue])),
       });
-
       return INVALID;
     }
   }
@@ -3035,9 +3018,7 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
     return this._def.options;
   }
 
-  static create = <
-    T extends Readonly<[ZodTypeAny, ZodTypeAny, ...ZodTypeAny[]]>
-  >(
+  static create = <T extends ZodUnionOptions>(
     types: T,
     params?: RawCreateParams
   ): ZodUnion<T> => {
