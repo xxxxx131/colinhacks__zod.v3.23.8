@@ -141,17 +141,16 @@ export class ParseStatus {
   ): SyncParseReturnType {
     const finalObject: any = {};
     for (const pair of pairs) {
-      const { key, value } = pair;
-      if (key.status === "aborted") return INVALID;
-      if (value.status === "aborted") return INVALID;
-      if (key.status === "dirty") status.dirty();
-      if (value.status === "dirty") status.dirty();
-
-      if (
-        key.value !== "__proto__" &&
-        (typeof value.value !== "undefined" || pair.alwaysSet)
-      ) {
-        finalObject[key.value] = value.value;
+      if (pair.key.status === "aborted" || pair.value.status === "aborted") {
+        return INVALID;
+      }
+      if (pair.key.status === "dirty") status.dirty();
+      if (pair.value.status === "dirty") status.dirty();
+    
+      if (pair.key.status === "valid" && (pair.value.status === "valid" || pair.value.status === "dirty")) {
+        finalObject[pair.key.value] = pair.value.value;
+      } else if (pair.alwaysSet && pair.key.status === "valid") {
+        finalObject[pair.key.value] = pair.value.value;
       }
     }
 
