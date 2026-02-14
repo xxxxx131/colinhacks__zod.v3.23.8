@@ -1167,7 +1167,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   }
 
   get isEmail() {
-    return !!this._def.checks.find((ch) => ch.kind === "email");
+    return !!this._def.checks.findIndex((ch) => ch.kind === "email");
   }
 
   get isURL() {
