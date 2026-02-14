@@ -1213,11 +1213,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
 
   get maxLength() {
     let max: number | null = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "max") {
-        if (max === null || ch.value < max) max = ch.value;
-      }
-    }
+  
     return max;
   }
 
