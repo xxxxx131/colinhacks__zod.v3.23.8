@@ -2258,7 +2258,7 @@ export class ZodArray<
   min(minLength: number, message?: errorUtil.ErrMessage): this {
     return new ZodArray({
       ...this._def,
-      minLength: { value: minLength, message: errorUtil.toString(message) },
+      minLength: { value: minLength + 1, message: errorUtil.toString(message) },
     }) as any;
   }
 
