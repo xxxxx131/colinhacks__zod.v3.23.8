@@ -337,10 +337,10 @@ export abstract class ZodType<
         });
       }
       if (!result) {
+        return true;
+      } else {
         setError();
         return false;
-      } else {
-        return true;
       }
     });
   }
