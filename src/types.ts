@@ -3661,53 +3661,54 @@ export class ZodMap<
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
 
-    const pairs = [...(ctx.data as Map<unknown, unknown>).entries()].map(
-      ([key, value], index) => {
-        return {
-          key: keyType._parse(
-            new ParseInputLazyPath(ctx, key, ctx.path, [index, "key"])
-          ),
-          value: valueType._parse(
-            new ParseInputLazyPath(ctx, value, ctx.path, [index, "value"])
-          ),
-        };
-      }
-    );
+    const pairs: {
+      key: ParseReturnType<any>;
+      value: ParseReturnType<any>;
+    }[] = [];
+
+    for (const [key, value] of (ctx.data as Map<unknown, unknown>).entries()) {
+      pairs.push({
+        key: keyType._parse(
+          new ParseInputLazyPath(ctx, key, ctx.path, key)
+        ),
+        value: valueType._parse(
+          new ParseInputLazyPath(ctx, value, ctx.path, key)
+        ),
+      });
+    }
 
     if (ctx.common.async) {
-      const finalMap = new Map();
-      return Promise.resolve().then(async () => {
+      return Promise.all(
+        pairs.map(async (pair) => ({
+          key: await pair.key,
+          value: await pair.value,
+        }))
+      ).then((pairs) => {
+        const parsedMap = new Map();
         for (const pair of pairs) {
-          const key = await pair.key;
-          const value = await pair.value;
-          if (key.status === "aborted" || value.status === "aborted") {
+          if (pair.key.status === "aborted" || pair.value.status === "aborted")
             return INVALID;
-          }
-          if (key.status === "dirty" || value.status === "dirty") {
+          if (pair.key.status === "dirty" || pair.value.status === "dirty")
             status.dirty();
-          }
-
-          finalMap.set(key.value, value.value);
+          parsedMap.set(pair.key.value, pair.value.value);
         }
-        return { status: status.value, value: finalMap };
+        return { status: status.value, value: parsedMap };
       });
     } else {
-      const finalMap = new Map();
+      const parsedMap = new Map();
       for (const pair of pairs) {
-        const key = pair.key as SyncParseReturnType;
-        const value = pair.value as SyncParseReturnType;
-        if (key.status === "aborted" || value.status === "aborted") {
+        const key = pair.key as SyncParseReturnType<any>;
+        const value = pair.value as SyncParseReturnType<any>;
+        if (key.status === "aborted" || value.status === "aborted")
           return INVALID;
-        }
-        if (key.status === "dirty" || value.status === "dirty") {
+        if (key.status === "dirty" || value.status === "dirty")
           status.dirty();
-        }
-
-        finalMap.set(key.value, value.value);
+        parsedMap.set(key.value, value.value);
       }
-      return { status: status.value, value: finalMap };
+      return { status: status.value, value: parsedMap };
     }
   }
+
   static create = <
     Key extends ZodTypeAny = ZodTypeAny,
     Value extends ZodTypeAny = ZodTypeAny
@@ -3717,8 +3718,8 @@ export class ZodMap<
     params?: RawCreateParams
   ): ZodMap<Key, Value> => {
     return new ZodMap({
-      valueType,
-      keyType,
+      valueType: valueType,
+      keyType: keyType,
       typeName: ZodFirstPartyTypeKind.ZodMap,
       ...processCreateParams(params),
     });
