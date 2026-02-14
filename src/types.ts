@@ -1133,7 +1133,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   trim() {
     return new ZodString({
       ...this._def,
-      checks: [...this._def.checks, { kind: "trim" }],
+      checks: [this._def.checks, { kind: "trim" }],
     });
   }
 
