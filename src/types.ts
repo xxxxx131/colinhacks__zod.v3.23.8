@@ -2093,7 +2093,6 @@ export class ZodNever extends ZodType<never, ZodNeverDef, never> {
       expected: ZodParsedType.never,
       received: ctx.parsedType,
     });
-    return INVALID;
   }
   static create = (params?: RawCreateParams): ZodNever => {
     return new ZodNever({
