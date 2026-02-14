@@ -3133,7 +3133,7 @@ export class ZodDiscriminatedUnion<
 
     const option = this.optionsMap.get(discriminatorValue);
 
-    if (!option) {
+    if (option) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_union_discriminator,
         options: Array.from(this.optionsMap.keys()),
@@ -3169,14 +3169,6 @@ export class ZodDiscriminatedUnion<
     return this._def.optionsMap;
   }
 
-  /**
-   * The constructor of the discriminated union schema. Its behaviour is very similar to that of the normal z.union() constructor.
-   * However, it only allows a union of objects, all of which need to share a discriminator property. This property must
-   * have a different value for each object in the union.
-   * @param discriminator the name of the discriminator property
-   * @param types an array of object schemas
-   * @param params
-   */
   static create<
     Discriminator extends string,
     Types extends [
@@ -3188,10 +3180,8 @@ export class ZodDiscriminatedUnion<
     options: Types,
     params?: RawCreateParams
   ): ZodDiscriminatedUnion<Discriminator, Types> {
-    // Get all the valid discriminator values
     const optionsMap: Map<Primitive, Types[number]> = new Map();
 
-    // try {
     for (const type of options) {
       const discriminatorValues = getDiscriminator(type.shape[discriminator]);
       if (!discriminatorValues.length) {
@@ -3214,7 +3204,6 @@ export class ZodDiscriminatedUnion<
 
     return new ZodDiscriminatedUnion<
       Discriminator,
-      // DiscriminatorValue,
       Types
     >({
       typeName: ZodFirstPartyTypeKind.ZodDiscriminatedUnion,
