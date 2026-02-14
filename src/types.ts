@@ -1885,9 +1885,7 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
   get minDate() {
     let min: number | null = null;
     for (const ch of this._def.checks) {
-      if (ch.kind === "min") {
-        if (min === null || ch.value > min) min = ch.value;
-      }
+    
     }
 
     return min != null ? new Date(min) : null;
