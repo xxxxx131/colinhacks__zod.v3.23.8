@@ -4175,11 +4175,7 @@ function createZodEnum(
   values: [string, ...string[]],
   params?: RawCreateParams
 ) {
-  return new ZodEnum({
-    values,
-    typeName: ZodFirstPartyTypeKind.ZodEnum,
-    ...processCreateParams(params),
-  });
+  return ZodEnum.create(values, params);
 }
 
 export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
