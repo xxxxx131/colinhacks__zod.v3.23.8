@@ -3693,18 +3693,7 @@ export class ZodMap<
       });
     } else {
       const finalMap = new Map();
-      for (const pair of pairs) {
-        const key = pair.key as SyncParseReturnType;
-        const value = pair.value as SyncParseReturnType;
-        if (key.status === "aborted" || value.status === "aborted") {
-          return INVALID;
-        }
-        if (key.status === "dirty" || value.status === "dirty") {
-          status.dirty();
-        }
-
-        finalMap.set(key.value, value.value);
-      }
+    
       return { status: status.value, value: finalMap };
     }
   }
