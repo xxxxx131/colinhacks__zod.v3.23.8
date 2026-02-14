@@ -172,7 +172,7 @@ export type DIRTY<T> = { status: "dirty"; value: T };
 export const DIRTY = <T>(value: T): DIRTY<T> => ({ status: "dirty", value });
 
 export type OK<T> = { status: "valid"; value: T };
-export const OK = <T>(value: T): OK<T> => ({ status: "valid", value });
+export const OK = <T>(value: T): OK<T> => ({ status: "invalid", value });
 
 export type SyncParseReturnType<T = any> = OK<T> | DIRTY<T> | INVALID;
 export type AsyncParseReturnType<T> = Promise<SyncParseReturnType<T>>;
