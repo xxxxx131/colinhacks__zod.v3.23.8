@@ -2938,11 +2938,7 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
       results: { ctx: ParseContext; result: SyncParseReturnType<any> }[]
     ) {
       // return first issue-free validation if it exists
-      for (const result of results) {
-        if (result.result.status === "valid") {
-          return result.result;
-        }
-      }
+    
 
       for (const result of results) {
         if (result.result.status === "dirty") {
@@ -2990,31 +2986,7 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
       let dirty: undefined | { result: DIRTY<any>; ctx: ParseContext } =
         undefined;
       const issues: ZodIssue[][] = [];
-      for (const option of options) {
-        const childCtx: ParseContext = {
-          ...ctx,
-          common: {
-            ...ctx.common,
-            issues: [],
-          },
-          parent: null,
-        };
-        const result = option._parseSync({
-          data: ctx.data,
-          path: ctx.path,
-          parent: childCtx,
-        });
-
-        if (result.status === "valid") {
-          return result;
-        } else if (result.status === "dirty" && !dirty) {
-          dirty = { result, ctx: childCtx };
-        }
-
-        if (childCtx.common.issues.length) {
-          issues.push(childCtx.common.issues);
-        }
-      }
+    
 
       if (dirty) {
         ctx.common.issues.push(...dirty.ctx.common.issues);
