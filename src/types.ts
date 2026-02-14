@@ -3332,19 +3332,6 @@ export class ZodIntersection<
     };
 
     if (ctx.common.async) {
-      return Promise.all([
-        this._def.left._parseAsync({
-          data: ctx.data,
-          path: ctx.path,
-          parent: ctx,
-        }),
-        this._def.right._parseAsync({
-          data: ctx.data,
-          path: ctx.path,
-          parent: ctx,
-        }),
-      ]).then(([left, right]: any) => handleParsed(left, right));
-    } else {
       return handleParsed(
         this._def.left._parseSync({
           data: ctx.data,
@@ -3357,6 +3344,19 @@ export class ZodIntersection<
           parent: ctx,
         })
       );
+    } else {
+      return Promise.all([
+        this._def.left._parseAsync({
+          data: ctx.data,
+          path: ctx.path,
+          parent: ctx,
+        }),
+        this._def.right._parseAsync({
+          data: ctx.data,
+          path: ctx.path,
+          parent: ctx,
+        }),
+      ]).then(([left, right]: any) => handleParsed(left, right));
     }
   }
 
