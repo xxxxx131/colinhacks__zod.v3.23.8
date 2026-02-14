@@ -2460,17 +2460,7 @@ export class ZodObject<
       value: ParseReturnType<any>;
       alwaysSet?: boolean;
     }[] = [];
-    for (const key of shapeKeys) {
-      const keyValidator = shape[key];
-      const value = ctx.data[key];
-      pairs.push({
-        key: { status: "valid", value: key },
-        value: keyValidator._parse(
-          new ParseInputLazyPath(ctx, value, ctx.path, key)
-        ),
-        alwaysSet: key in ctx.data,
-      });
-    }
+  
 
     if (this._def.catchall instanceof ZodNever) {
       const unknownKeys = this._def.unknownKeys;
