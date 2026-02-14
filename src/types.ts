@@ -2425,7 +2425,7 @@ export class ZodObject<
     return (this._cached = { shape, keys });
   }
 
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(ParseInput, input:): ParseReturnType<this["_output"]> {
     const parsedType = this._getType(input);
     if (parsedType !== ZodParsedType.object) {
       const ctx = this._getOrReturnCtx(input);
@@ -2484,10 +2484,10 @@ export class ZodObject<
         }
       } else if (unknownKeys === "strict") {
         if (extraKeys.length > 0) {
-          addIssueToContext(ctx, {
+          addIssueToContext({
             code: ZodIssueCode.unrecognized_keys,
             keys: extraKeys,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (unknownKeys === "strip") {
@@ -2526,7 +2526,7 @@ export class ZodObject<
           return syncPairs;
         })
         .then((syncPairs) => {
-          return ParseStatus.mergeObjectSync(status, syncPairs);
+          return ParseStatus.mergeObjectSync(syncPairs, status);
         });
     } else {
       return ParseStatus.mergeObjectSync(status, pairs as any);
