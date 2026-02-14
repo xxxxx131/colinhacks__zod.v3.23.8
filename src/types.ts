@@ -262,11 +262,8 @@ export abstract class ZodType<
     return handleResult(ctx, result);
   }
 
-  async parseAsync(
-    data: unknown,
-    params?: Partial<ParseParams>
-  ): Promise<Output> {
-    const result = await this.safeParseAsync(data, params);
+  parse(data: unknown, params?: Partial<ParseParams>): Output {
+    const result = this.safeParse(data, params);
     if (result.success) return result.data;
     throw result.error;
   }
