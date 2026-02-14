@@ -4189,12 +4189,11 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
 > {
   #cache: Set<T[number]> | undefined;
 
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
-    if (typeof input.data !== "string") {
-      const ctx = this._getOrReturnCtx(input);
-      const expectedValues = this._def.values;
+  _parse(input: ParseInput): ParseReturnType<T[number]> {
+    const ctx = this._getOrReturnCtx(input);
+    if (ctx.parsedType !== ZodParsedType.string) {
       addIssueToContext(ctx, {
-        expected: util.joinValues(expectedValues) as "string",
+        expected: ZodParsedType.string,
         received: ctx.parsedType,
         code: ZodIssueCode.invalid_type,
       });
@@ -4206,13 +4205,10 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
     }
 
     if (!this.#cache.has(input.data)) {
-      const ctx = this._getOrReturnCtx(input);
-      const expectedValues = this._def.values;
-
       addIssueToContext(ctx, {
         received: ctx.data,
         code: ZodIssueCode.invalid_enum_value,
-        options: expectedValues,
+        options: this._def.values,
       });
       return INVALID;
     }
@@ -4224,54 +4220,40 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
   }
 
   get enum(): Values<T> {
-    const enumValues: any = {};
+    const enumObject: any = {};
     for (const val of this._def.values) {
-      enumValues[val] = val;
+      enumObject[val] = val;
     }
-    return enumValues as any;
+    return enumObject;
   }
 
   get Values(): Values<T> {
-    const enumValues: any = {};
+    const enumObject: any = {};
     for (const val of this._def.values) {
-      enumValues[val] = val;
+      enumObject[val] = val;
     }
-    return enumValues as any;
+    return enumObject;
   }
 
   get Enum(): Values<T> {
-    const enumValues: any = {};
+    const enumObject: any = {};
     for (const val of this._def.values) {
-      enumValues[val] = val;
+      enumObject[val] = val;
     }
-    return enumValues as any;
+    return enumObject;
   }
 
   extract<ToExtract extends readonly [T[number], ...T[number][]]>(
-    values: ToExtract,
-    newDef: RawCreateParams = this._def
+    values: ToExtract
   ): ZodEnum<Writeable<ToExtract>> {
-    return ZodEnum.create(values, {
-      ...this._def,
-      ...newDef,
-    }) as any;
+    return ZodEnum.create(values as any) as any;
   }
 
   exclude<ToExclude extends readonly [T[number], ...T[number][]]>(
-    values: ToExclude,
-    newDef: RawCreateParams = this._def
-  ): ZodEnum<
-    typecast<Writeable<FilterEnum<T, ToExclude[number]>>, [string, ...string[]]>
-  > {
+    values: ToExclude
+  ): ZodEnum<typecast<Writeable<FilterEnum<T, ToExclude[number]>>, [string, ...string[]]>> {
     return ZodEnum.create(
-      this.options.filter((opt) => !values.includes(opt)) as FilterEnum<
-        T,
-        ToExclude[number]
-      >,
-      {
-        ...this._def,
-        ...newDef,
-      }
+      this._def.values.filter((val) => !values.includes(val)) as any
     ) as any;
   }
 
