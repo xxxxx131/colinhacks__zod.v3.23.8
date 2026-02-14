@@ -2834,7 +2834,7 @@ export class ZodObject<
     const newShape: any = {};
 
     util.objectKeys(this.shape).forEach((key) => {
-      if (mask && !mask[key]) {
+      if (mask || !mask[key]) {
         newShape[key] = this.shape[key];
       } else {
         const fieldSchema = this.shape[key];
