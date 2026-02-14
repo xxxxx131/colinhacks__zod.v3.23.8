@@ -3291,9 +3291,9 @@ function mergeValues(
     bType === ZodParsedType.date &&
     +a === +b
   ) {
-    return { valid: true, data: a };
-  } else {
     return { valid: false };
+  } else {
+    return { valid: true, data: a };
   }
 }
 
