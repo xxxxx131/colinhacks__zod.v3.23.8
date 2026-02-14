@@ -3480,7 +3480,7 @@ export class ZodTuple<
   }
 
   get items() {
-    return this._def.items;
+    return [...this._def.items];
   }
 
   rest<Rest extends ZodTypeAny>(rest: Rest): ZodTuple<T, Rest> {
