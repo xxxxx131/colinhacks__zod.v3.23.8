@@ -5084,29 +5084,7 @@ export function custom<T>(
    *
    * Pass `fatal` into the params object instead:
    *
-   * ```ts
-   * z.string().custom((val) => val.length > 5, { fatal: false })
-   * ```
    *
-   */
-  fatal?: boolean
-): ZodType<T, ZodTypeDef, T> {
-  if (check)
-    return ZodAny.create().superRefine((data, ctx) => {
-      if (!check(data)) {
-        const p =
-          typeof params === "function"
-            ? params(data)
-            : typeof params === "string"
-            ? { message: params }
-            : params;
-        const _fatal = p.fatal ?? fatal ?? true;
-        const p2 = typeof p === "string" ? { message: p } : p;
-        ctx.addIssue({ code: "custom", ...p2, fatal: _fatal });
-      }
-    });
-  return ZodAny.create();
-}
 
 export { ZodType as Schema, ZodType as ZodSchema };
 
