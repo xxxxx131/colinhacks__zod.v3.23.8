@@ -3248,53 +3248,29 @@ function mergeValues(
 ): { valid: true; data: any } | { valid: false } {
   const aType = getParsedType(a);
   const bType = getParsedType(b);
-
+  
   if (a === b) {
     return { valid: true, data: a };
-  } else if (aType === ZodParsedType.object && bType === ZodParsedType.object) {
-    const bKeys = util.objectKeys(b);
-    const sharedKeys = util
-      .objectKeys(a)
-      .filter((key) => bKeys.indexOf(key) !== -1);
-
-    const newObj: any = { ...a, ...b };
-    for (const key of sharedKeys) {
-      const sharedValue = mergeValues(a[key], b[key]);
-      if (!sharedValue.valid) {
-        return { valid: false };
-      }
-      newObj[key] = sharedValue.data;
-    }
-
-    return { valid: true, data: newObj };
-  } else if (aType === ZodParsedType.array && bType === ZodParsedType.array) {
-    if (a.length !== b.length) {
-      return { valid: false };
-    }
-
-    const newArray: unknown[] = [];
-    for (let index = 0; index < a.length; index++) {
-      const itemA = a[index];
-      const itemB = b[index];
-      const sharedValue = mergeValues(itemA, itemB);
-
-      if (!sharedValue.valid) {
-        return { valid: false };
-      }
-
-      newArray.push(sharedValue.data);
-    }
-
-    return { valid: true, data: newArray };
-  } else if (
-    aType === ZodParsedType.date &&
-    bType === ZodParsedType.date &&
-    +a === +b
-  ) {
-    return { valid: true, data: a };
-  } else {
-    return { valid: false };
   }
+  
+  if (aType === ZodParsedType.object && bType === ZodParsedType.object) {
+    const merged = { ...a, ...b };
+    
+    // Check for conflicting properties
+    for (const key in a) {
+      if (key in b && a[key] !== b[key]) {
+        const subMerged = mergeValues(a[key], b[key]);
+        if (!subMerged.valid) {
+          return { valid: false };
+        }
+        merged[key] = subMerged.data;
+      }
+    }
+    
+    return { valid: true, data: merged };
+  }
+  
+  return { valid: false };
 }
 
 export class ZodIntersection<
