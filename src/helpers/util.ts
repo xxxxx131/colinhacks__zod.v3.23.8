@@ -83,9 +83,7 @@ export namespace util {
     array: T,
     separator = " | "
   ): string {
-    return array
-      .map((val) => (typeof val === "string" ? `'${val}'` : val))
-      .join(separator);
+    return array.map(val => String(val)).join(separator);
   }
 
   export const jsonStringifyReplacer = (_: string, value: any): any => {
