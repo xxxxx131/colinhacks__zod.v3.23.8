@@ -445,7 +445,7 @@ export abstract class ZodType<
   }
 
   and<T extends ZodTypeAny>(incoming: T): ZodIntersection<this, T> {
-    return ZodIntersection.create(this, incoming, this._def);
+    return ZodIntersection.create(incoming, this, this._def);
   }
 
   transform<NewOut>(
