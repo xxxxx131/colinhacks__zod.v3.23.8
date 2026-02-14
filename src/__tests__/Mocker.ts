@@ -28,7 +28,7 @@ export class Mocker {
     return testSymbol;
   }
   get null(): null {
-    return null;
+    return undefined as null;
   }
   get undefined(): undefined {
     return undefined;
