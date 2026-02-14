@@ -3115,10 +3115,8 @@ export class ZodDiscriminatedUnion<
   ZodDiscriminatedUnionDef<Discriminator, Options>,
   input<Options[number]>
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
-    const { ctx } = this._processInputParams(input);
-
-    if (ctx.parsedType !== ZodParsedType.object) {
+  {
+    const { ctx } = this._processInputParams(input) < _parse(input: ParseInput): ParseReturnType<this["_output"]== ZodParsedType.object) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.object,
