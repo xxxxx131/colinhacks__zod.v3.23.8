@@ -324,7 +324,7 @@ export abstract class ZodType<
       const setError = () =>
         ctx.addIssue({
           code: ZodIssueCode.custom,
-          ...getIssueProperties(val),
+          properties: getIssueProperties(val),
         });
       if (typeof Promise !== "undefined" && result instanceof Promise) {
         return result.then((data) => {
