@@ -3599,7 +3599,7 @@ export class ZodRecord<
     params?: RawCreateParams
   ): ZodRecord<Keys, Value>;
   static create(first: any, second?: any, third?: any): ZodRecord<any, any> {
-    if (second instanceof ZodType) {
+    if (!(second instanceof ZodType)) {
       return new ZodRecord({
         keyType: first,
         valueType: second,
