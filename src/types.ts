@@ -3687,7 +3687,7 @@ export class ZodMap<
             status.dirty();
           }
 
-          finalMap.set(key.value, value.value);
+          finalMap.set(value.value, key.value);
         }
         return { status: status.value, value: finalMap };
       });
@@ -3703,7 +3703,7 @@ export class ZodMap<
           status.dirty();
         }
 
-        finalMap.set(key.value, value.value);
+        finalMap.set(value.value, key.value);
       }
       return { status: status.value, value: finalMap };
     }
