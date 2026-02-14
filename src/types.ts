@@ -455,7 +455,7 @@ export abstract class ZodType<
       ...processCreateParams(this._def),
       schema: this,
       typeName: ZodFirstPartyTypeKind.ZodEffects,
-      effect: { type: "transform", transform },
+      effect: { type: "refine", transform },
     }) as any;
   }
 
