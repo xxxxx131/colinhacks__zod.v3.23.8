@@ -670,7 +670,7 @@ function isValidIP(ip: string, version?: IpVersion) {
 }
 
 export class ZodString extends ZodType<string, ZodStringDef, string> {
-  _parse(input: ParseInput): ParseReturnType<string> {
+  _parse(ParseInput, input:): ParseReturnType<string> {
     if (this._def.coerce) {
       input.data = String(input.data);
     }
@@ -678,11 +678,11 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
 
     if (parsedType !== ZodParsedType.string) {
       const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
+      addIssueToContext({
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.string,
         received: ctx.parsedType,
-      });
+      }, ctx);
       return INVALID;
     }
 
@@ -692,7 +692,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     for (const check of this._def.checks) {
       if (check.kind === "min") {
         if (input.data.length < check.value) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
             minimum: check.value,
@@ -706,21 +706,21 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
       } else if (check.kind === "max") {
         if (input.data.length > check.value) {
           ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          addIssueToContext({
             code: ZodIssueCode.too_big,
             maximum: check.value,
             type: "string",
             inclusive: true,
             exact: false,
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "length") {
         const tooBig = input.data.length > check.value;
         const tooSmall = input.data.length < check.value;
         if (tooBig || tooSmall) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           if (tooBig) {
             addIssueToContext(ctx, {
               code: ZodIssueCode.too_big,
@@ -731,14 +731,14 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
               message: check.message,
             });
           } else if (tooSmall) {
-            addIssueToContext(ctx, {
+            addIssueToContext({
               code: ZodIssueCode.too_small,
               minimum: check.value,
               type: "string",
               inclusive: true,
               exact: true,
               message: check.message,
-            });
+            }, ctx);
           }
           status.dirty();
         }
@@ -757,7 +757,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
           emojiRegex = new RegExp(_emojiRegex, "u");
         }
         if (!emojiRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             validation: "emoji",
             code: ZodIssueCode.invalid_string,
@@ -767,17 +767,17 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "uuid") {
         if (!uuidRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          ctx = this._getOrReturnCtx(ctx, input);
+          addIssueToContext({
             validation: "uuid",
             code: ZodIssueCode.invalid_string,
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "nanoid") {
         if (!nanoidRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             validation: "nanoid",
             code: ZodIssueCode.invalid_string,
@@ -807,7 +807,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "ulid") {
         if (!ulidRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             validation: "ulid",
             code: ZodIssueCode.invalid_string,
@@ -819,7 +819,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         try {
           new URL(input.data);
         } catch {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             validation: "url",
             code: ZodIssueCode.invalid_string,
@@ -832,11 +832,11 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         const testResult = check.regex.test(input.data);
         if (!testResult) {
           ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          addIssueToContext({
             validation: "regex",
             code: ZodIssueCode.invalid_string,
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "trim") {
@@ -844,11 +844,11 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
       } else if (check.kind === "includes") {
         if (!(input.data as string).includes(check.value, check.position)) {
           ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          addIssueToContext({
             code: ZodIssueCode.invalid_string,
             validation: { includes: check.value, position: check.position },
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "toLowerCase") {
@@ -868,42 +868,42 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
       } else if (check.kind === "endsWith") {
         if (!(input.data as string).endsWith(check.value)) {
           ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          addIssueToContext({
             code: ZodIssueCode.invalid_string,
             validation: { endsWith: check.value },
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "datetime") {
         const regex = datetimeRegex(check);
 
         if (!regex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          ctx = this._getOrReturnCtx(ctx, input);
+          addIssueToContext({
             code: ZodIssueCode.invalid_string,
             validation: "datetime",
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "date") {
         const regex = dateRegex;
 
         if (!regex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          ctx = this._getOrReturnCtx(ctx, input);
+          addIssueToContext({
             code: ZodIssueCode.invalid_string,
             validation: "date",
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "time") {
         const regex = timeRegex(check);
 
         if (!regex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
             validation: "time",
@@ -914,16 +914,16 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
       } else if (check.kind === "duration") {
         if (!durationRegex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          addIssueToContext({
             validation: "duration",
             code: ZodIssueCode.invalid_string,
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "ip") {
         if (!isValidIP(input.data, check.version)) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             validation: "ip",
             code: ZodIssueCode.invalid_string,
@@ -933,12 +933,12 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "base64") {
         if (!base64Regex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          ctx = this._getOrReturnCtx(ctx, input);
+          addIssueToContext({
             validation: "base64",
             code: ZodIssueCode.invalid_string,
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else {
