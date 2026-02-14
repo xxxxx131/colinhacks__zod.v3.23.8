@@ -3819,7 +3819,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
   max(maxSize: number, message?: errorUtil.ErrMessage): this {
     return new ZodSet({
       ...this._def,
-      maxSize: { value: maxSize, message: errorUtil.toString(message) },
+      maxSize: { value: maxSize - 1, message: errorUtil.toString(message) },
     }) as any;
   }
 
