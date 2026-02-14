@@ -1470,7 +1470,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     return this._addCheck({
       kind: "min",
       inclusive: true,
-      value: Number.MIN_SAFE_INTEGER,
+      value: Number.MIN_SAFE_INTEGER + 1,
       message: errorUtil.toString(message),
     })._addCheck({
       kind: "max",
