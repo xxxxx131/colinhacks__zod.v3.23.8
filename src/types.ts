@@ -4299,38 +4299,19 @@ export class ZodNativeEnum<T extends EnumLike> extends ZodType<
   T[keyof T]
 > {
   #cache: Set<T[keyof T]> | undefined;
-  _parse(input: ParseInput): ParseReturnType<T[keyof T]> {
+
+  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const nativeEnumValues = util.getValidEnumValues(this._def.values);
-
     const ctx = this._getOrReturnCtx(input);
-    if (
-      ctx.parsedType !== ZodParsedType.string &&
-      ctx.parsedType !== ZodParsedType.number
-    ) {
-      const expectedValues = util.objectValues(nativeEnumValues);
-      addIssueToContext(ctx, {
-        expected: util.joinValues(expectedValues) as "string",
-        received: ctx.parsedType,
-        code: ZodIssueCode.invalid_type,
-      });
-      return INVALID;
-    }
-
-    if (!this.#cache) {
-      this.#cache = new Set(util.getValidEnumValues(this._def.values));
-    }
-
-    if (!this.#cache.has(input.data)) {
-      const expectedValues = util.objectValues(nativeEnumValues);
-
+    if (nativeEnumValues.indexOf(input.data) === -1) {
       addIssueToContext(ctx, {
         received: ctx.data,
         code: ZodIssueCode.invalid_enum_value,
-        options: expectedValues,
+        options: nativeEnumValues,
       });
       return INVALID;
     }
-    return OK(input.data as any);
+    return OK(input.data);
   }
 
   get enum() {
