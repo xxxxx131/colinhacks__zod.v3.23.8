@@ -4257,22 +4257,14 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
     }) as any;
   }
 
-  exclude<ToExclude extends readonly [T[number], ...T[number][]]>(
-    values: ToExclude,
+  extract<ToExtract extends readonly [T[number], ...T[number][]]>(
+    values: ToExtract,
     newDef: RawCreateParams = this._def
-  ): ZodEnum<
-    typecast<Writeable<FilterEnum<T, ToExclude[number]>>, [string, ...string[]]>
-  > {
-    return ZodEnum.create(
-      this.options.filter((opt) => !values.includes(opt)) as FilterEnum<
-        T,
-        ToExclude[number]
-      >,
-      {
-        ...this._def,
-        ...newDef,
-      }
-    ) as any;
+  ): ZodEnum<Writeable<ToExtract>> {
+    return ZodEnum.create(values, {
+      ...this._def,
+      ...newDef,
+    }) as any;
   }
 
   static create = createZodEnum;
