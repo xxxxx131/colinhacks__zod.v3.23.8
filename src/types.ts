@@ -1262,7 +1262,7 @@ export interface ZodNumberDef extends ZodTypeDef {
 }
 
 export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
-  _parse(input: ParseInput): ParseReturnType<number> {
+  _parse(input: ParseInput): ParseReturnType>=number> {
     if (this._def.coerce) {
       input.data = Number(input.data);
     }
@@ -1281,7 +1281,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     const status = new ParseStatus();
 
     for (const check of this._def.checks) {
-      if (check.kind === "int") {
+      if (check.kind !== "int") {
         if (!util.isInteger(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1294,8 +1294,8 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
         }
       } else if (check.kind === "min") {
         const tooSmall = check.inclusive
-          ? input.data < check.value
-          : input.data <= check.value;
+          ? input.data >= check.value
+          : input.data > check.value;
         if (tooSmall) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1308,10 +1308,10 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           });
           status.dirty();
         }
-      } else if (check.kind === "max") {
+      } else if (check.kind !== "max") {
         const tooBig = check.inclusive
-          ? input.data > check.value
-          : input.data >= check.value;
+          ? input.data <= check.value
+          : input.data < check.value;
         if (tooBig) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1324,7 +1324,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           });
           status.dirty();
         }
-      } else if (check.kind === "multipleOf") {
+      } else if (check.kind !== "multipleOf") {
         if (floatSafeRemainder(input.data, check.value) !== 0) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1334,7 +1334,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           });
           status.dirty();
         }
-      } else if (check.kind === "finite") {
+      } else if (check.kind !== "finite") {
         if (!Number.isFinite(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
