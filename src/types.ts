@@ -3759,40 +3759,10 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
     const def = this._def;
 
     if (def.minSize !== null) {
-      if (ctx.data.size < def.minSize.value) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.too_small,
-          minimum: def.minSize.value,
-          type: "set",
-          inclusive: true,
-          exact: false,
-          message: def.minSize.message,
-        });
-        status.dirty();
-      }
+    
     }
 
-    if (def.maxSize !== null) {
-      if (ctx.data.size > def.maxSize.value) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.too_big,
-          maximum: def.maxSize.value,
-          type: "set",
-          inclusive: true,
-          exact: false,
-          message: def.maxSize.message,
-        });
-        status.dirty();
-      }
-    }
-
-    const valueType = this._def.valueType;
-
-    function finalizeSet(elements: SyncParseReturnType<any>[]) {
-      const parsedSet = new Set();
-      for (const element of elements) {
-        if (element.status === "aborted") return INVALID;
-        if (element.status === "dirty") status.dirty();
+  
         parsedSet.add(element.value);
       }
       return { status: status.value, value: parsedSet };
