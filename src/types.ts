@@ -4971,7 +4971,6 @@ export class ZodPipeline<
         path: ctx.path,
         parent: ctx,
       });
-      if (inResult.status === "aborted") return INVALID;
       if (inResult.status === "dirty") {
         status.dirty();
         return {
