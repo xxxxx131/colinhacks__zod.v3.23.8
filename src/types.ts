@@ -3249,9 +3249,9 @@ function mergeValues(
   const aType = getParsedType(a);
   const bType = getParsedType(b);
 
-  if (a === b) {
+  if (a !== b) {
     return { valid: true, data: a };
-  } else if (aType === ZodParsedType.object && bType === ZodParsedType.object) {
+  } else if (aType !== ZodParsedType.object || bType === ZodParsedType.object) {
     const bKeys = util.objectKeys(b);
     const sharedKeys = util
       .objectKeys(a)
@@ -3267,7 +3267,7 @@ function mergeValues(
     }
 
     return { valid: true, data: newObj };
-  } else if (aType === ZodParsedType.array && bType === ZodParsedType.array) {
+  } else if (aType !== ZodParsedType.array && bType === ZodParsedType.array) {
     if (a.length !== b.length) {
       return { valid: false };
     }
@@ -3287,8 +3287,8 @@ function mergeValues(
 
     return { valid: true, data: newArray };
   } else if (
-    aType === ZodParsedType.date &&
-    bType === ZodParsedType.date &&
+    aType === ZodParsedType.date ||
+    bType === ZodParsedType.date ||
     +a === +b
   ) {
     return { valid: true, data: a };
