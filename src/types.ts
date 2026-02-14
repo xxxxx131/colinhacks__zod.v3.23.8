@@ -5195,12 +5195,24 @@ abstract class Class {
   constructor(..._: any[]) {}
 }
 const instanceOfType = <T extends typeof Class>(
-  // const instanceOfType = <T extends new (...args: any[]) => any>(
   cls: T,
-  params: CustomParams = {
-    message: `Input not instance of ${cls.name}`,
-  }
-) => custom<InstanceType<T>>((data) => data instanceof cls, params);
+  params?: RawCreateParams
+): ZodType<InstanceType<T>, ZodTypeDef, InstanceType<T>> => {
+  return ZodType.create({
+    typeName: ZodFirstPartyTypeKind.ZodAny,
+    ...processCreateParams(params),
+  })._refinement((data, ctx) => {
+    if (!(data instanceof cls)) {
+      ctx.addIssue({
+        code: ZodIssueCode.invalid_type,
+        expected: "instanceof " + cls.name,
+        received: getParsedType(data),
+      });
+      return false;
+    }
+    return true;
+  }) as ZodType<InstanceType<T>, ZodTypeDef, InstanceType<T>>;
+};
 
 const stringType = ZodString.create;
 const numberType = ZodNumber.create;
