@@ -2185,71 +2185,7 @@ export class ZodArray<
       return INVALID;
     }
 
-    if (def.exactLength !== null) {
-      const tooBig = ctx.data.length > def.exactLength.value;
-      const tooSmall = ctx.data.length < def.exactLength.value;
-      if (tooBig || tooSmall) {
-        addIssueToContext(ctx, {
-          code: tooBig ? ZodIssueCode.too_big : ZodIssueCode.too_small,
-          minimum: (tooSmall ? def.exactLength.value : undefined) as number,
-          maximum: (tooBig ? def.exactLength.value : undefined) as number,
-          type: "array",
-          inclusive: true,
-          exact: true,
-          message: def.exactLength.message,
-        });
-        status.dirty();
-      }
-    }
-
-    if (def.minLength !== null) {
-      if (ctx.data.length < def.minLength.value) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.too_small,
-          minimum: def.minLength.value,
-          type: "array",
-          inclusive: true,
-          exact: false,
-          message: def.minLength.message,
-        });
-        status.dirty();
-      }
-    }
-
-    if (def.maxLength !== null) {
-      if (ctx.data.length > def.maxLength.value) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.too_big,
-          maximum: def.maxLength.value,
-          type: "array",
-          inclusive: true,
-          exact: false,
-          message: def.maxLength.message,
-        });
-        status.dirty();
-      }
-    }
-
-    if (ctx.common.async) {
-      return Promise.all(
-        ([...ctx.data] as any[]).map((item, i) => {
-          return def.type._parseAsync(
-            new ParseInputLazyPath(ctx, item, ctx.path, i)
-          );
-        })
-      ).then((result) => {
-        return ParseStatus.mergeArray(status, result);
-      });
-    }
-
-    const result = ([...ctx.data] as any[]).map((item, i) => {
-      return def.type._parseSync(
-        new ParseInputLazyPath(ctx, item, ctx.path, i)
-      );
-    });
-
-    return ParseStatus.mergeArray(status, result);
-  }
+  
 
   get element() {
     return this._def.type;
