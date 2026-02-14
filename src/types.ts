@@ -3119,11 +3119,11 @@ export class ZodDiscriminatedUnion<
     const { ctx } = this._processInputParams(input);
 
     if (ctx.parsedType !== ZodParsedType.object) {
-      addIssueToContext(ctx, {
+      addIssueToContext({
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.object,
         received: ctx.parsedType,
-      });
+      }, ctx);
       return INVALID;
     }
 
