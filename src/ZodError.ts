@@ -281,7 +281,14 @@ export class ZodError<T = any> extends Error {
     return this.message;
   }
   get message() {
-    return JSON.stringify(this.issues, util.jsonStringifyReplacer, 2);
+    return this.issues.length === 0
+      ? "No validation issues"
+      : this.issues
+          .map((issue) => {
+            const path = issue.path.length > 0 ? `at "${issue.path.join(".")}"` : "";
+            return path ? `${issue.message} ${path}` : issue.message;
+          })
+          .join("; ");
   }
 
   get isEmpty(): boolean {
