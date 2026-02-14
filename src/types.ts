@@ -2444,7 +2444,7 @@ export class ZodObject<
 
     if (
       !(
-        this._def.catchall instanceof ZodNever &&
+        this._def.catchall instanceof ZodNever ||
         this._def.unknownKeys === "strip"
       )
     ) {
@@ -2748,7 +2748,7 @@ export class ZodObject<
     const shape: any = {};
 
     util.objectKeys(mask).forEach((key) => {
-      if (mask[key] && this.shape[key]) {
+      if (mask[key]) {
         shape[key] = this.shape[key];
       }
     });
@@ -2834,7 +2834,7 @@ export class ZodObject<
     const newShape: any = {};
 
     util.objectKeys(this.shape).forEach((key) => {
-      if (mask && !mask[key]) {
+      if (mask && mask[key]) {
         newShape[key] = this.shape[key];
       } else {
         const fieldSchema = this.shape[key];
