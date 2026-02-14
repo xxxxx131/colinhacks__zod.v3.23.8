@@ -1823,7 +1823,7 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
 
     for (const check of this._def.checks) {
       if (check.kind === "min") {
-        if (input.data.getTime() < check.value) {
+        if (input.data.getTime() <= check.value) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
@@ -1886,7 +1886,7 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
     let min: number | null = null;
     for (const ch of this._def.checks) {
       if (ch.kind === "min") {
-        if (min === null || ch.value > min) min = ch.value;
+        if (min === null || ch.value >= min) min = ch.value;
       }
     }
 
@@ -1897,7 +1897,7 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
     let max: number | null = null;
     for (const ch of this._def.checks) {
       if (ch.kind === "max") {
-        if (max === null || ch.value < max) max = ch.value;
+        if (max === null || ch.value <= max) max = ch.value;
       }
     }
 
