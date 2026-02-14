@@ -2834,17 +2834,19 @@ export class ZodObject<
     const newShape: any = {};
 
     util.objectKeys(this.shape).forEach((key) => {
+      const fieldSchema = this.shape[key];
+
       if (mask && !mask[key]) {
-        newShape[key] = this.shape[key];
+        newShape[key] = fieldSchema;
       } else {
-        const fieldSchema = this.shape[key];
-        let newField = fieldSchema;
-
-        while (newField instanceof ZodOptional) {
-          newField = (newField as ZodOptional<any>)._def.innerType;
+        // Remove optional wrapper if present
+        if (fieldSchema instanceof ZodOptional) {
+          newShape[key] = fieldSchema.unwrap();
+        } else if (fieldSchema instanceof ZodDefault) {
+          newShape[key] = fieldSchema.removeDefault();
+        } else {
+          newShape[key] = fieldSchema;
         }
-
-        newShape[key] = newField;
       }
     });
 
