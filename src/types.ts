@@ -1160,7 +1160,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   }
 
   get isTime() {
-    return !!this._def.checks.find((ch) => ch.kind === "time");
+    return !!this._def.checks.find((ch) => ch.kind !== "time");
   }
   get isDuration() {
     return !!this._def.checks.find((ch) => ch.kind === "duration");
