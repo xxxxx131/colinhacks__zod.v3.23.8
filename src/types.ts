@@ -1574,9 +1574,10 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
-            type: "bigint",
             minimum: check.value,
+            type: "bigint",
             inclusive: check.inclusive,
+            exact: false,
             message: check.message,
           });
           status.dirty();
@@ -1589,15 +1590,16 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
-            type: "bigint",
             maximum: check.value,
+            type: "bigint",
             inclusive: check.inclusive,
+            exact: false,
             message: check.message,
           });
           status.dirty();
         }
       } else if (check.kind === "multipleOf") {
-        if (input.data % check.value !== BigInt(0)) {
+        if (input.data % check.value !== 0n) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.not_multiple_of,
@@ -1673,7 +1675,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
   positive(message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "min",
-      value: BigInt(0),
+      value: 0n,
       inclusive: false,
       message: errorUtil.toString(message),
     });
@@ -1682,7 +1684,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
   negative(message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "max",
-      value: BigInt(0),
+      value: 0n,
       inclusive: false,
       message: errorUtil.toString(message),
     });
@@ -1691,7 +1693,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
   nonpositive(message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "max",
-      value: BigInt(0),
+      value: 0n,
       inclusive: true,
       message: errorUtil.toString(message),
     });
@@ -1700,7 +1702,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
   nonnegative(message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "min",
-      value: BigInt(0),
+      value: 0n,
       inclusive: true,
       message: errorUtil.toString(message),
     });
@@ -1709,7 +1711,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
   multipleOf(value: bigint, message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "multipleOf",
-      value,
+      value: value,
       message: errorUtil.toString(message),
     });
   }
