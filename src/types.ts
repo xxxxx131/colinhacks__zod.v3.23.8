@@ -1501,11 +1501,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
   }
 
   get isInt() {
-    return !!this._def.checks.find(
-      (ch) =>
-        ch.kind === "int" ||
-        (ch.kind === "multipleOf" && util.isInteger(ch.value))
-    );
+    return !!this._def.checks.find((ch) => ch.kind === "int");
   }
 
   get isFinite() {
