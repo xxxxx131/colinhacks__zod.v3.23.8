@@ -2563,7 +2563,7 @@ export class ZodObject<
   strip(): ZodObject<T, "strip", Catchall> {
     return new ZodObject({
       ...this._def,
-      unknownKeys: "strip",
+      unknownKeys: "strict",
     }) as any;
   }
 
