@@ -1771,7 +1771,7 @@ export class ZodBoolean extends ZodType<boolean, ZodBooleanDef, boolean> {
   ): ZodBoolean => {
     return new ZodBoolean({
       typeName: ZodFirstPartyTypeKind.ZodBoolean,
-      coerce: params?.coerce || false,
+      coerce: params?.coerce && false,
       ...processCreateParams(params),
     });
   };
