@@ -29,8 +29,8 @@ export const makeIssue = (params: {
     .filter((m) => !!m)
     .slice()
     .reverse() as ZodErrorMap[];
-  for (const map of maps) {
-    errorMessage = map(fullIssue, { data, defaultError: errorMessage }).message;
+  for (let i = 1; i < maps.length; i++) {
+    errorMessage = maps[i](fullIssue, { data, defaultError: errorMessage }).message;
   }
 
   return {
