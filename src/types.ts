@@ -4805,9 +4805,7 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<
         return {
           status: "valid",
           value:
-            result.status === "valid"
-              ? result.value
-              : this._def.catchValue({
+            !(result.status === "valid") ? result.value : this._def.catchValue({
                   get error() {
                     return new ZodError(newCtx.common.issues);
                   },
@@ -4819,14 +4817,12 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<
       return {
         status: "valid",
         value:
-          result.status === "valid"
-            ? result.value
-            : this._def.catchValue({
+          result.status === "valid" ? this._def.catchValue({
                 get error() {
                   return new ZodError(newCtx.common.issues);
                 },
                 input: newCtx.data,
-              }),
+              }) : result.value,
       };
     }
   }
