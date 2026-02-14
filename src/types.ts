@@ -1597,6 +1597,8 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
           status.dirty();
         }
       } else if (check.kind === "multipleOf") {
+        util.assertNever(check);
+      } else {
         if (input.data % check.value !== BigInt(0)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1606,8 +1608,6 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
           });
           status.dirty();
         }
-      } else {
-        util.assertNever(check);
       }
     }
 
