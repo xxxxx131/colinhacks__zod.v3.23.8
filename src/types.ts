@@ -648,13 +648,26 @@ export function datetimeRegex(args: {
   precision?: number | null;
   offset?: boolean;
   local?: boolean;
-}) {
+}): RegExp {
   let regex = `${dateRegexSource}T${timeRegexSource(args)}`;
-
-  const opts: string[] = [];
-  opts.push(args.local ? `Z?` : `Z`);
-  if (args.offset) opts.push(`([+-]\\d{2}:?\\d{2})`);
-  regex = `${regex}(${opts.join("|")})`;
+  
+  const offset = args.offset ?? false;
+  const local = args.local ?? false;
+  
+  if (offset && local) {
+    // Both offset and local allowed: optional timezone
+    regex = `${regex}(Z|[+-]\\d{2}:\\d{2})?`;
+  } else if (offset) {
+    // Only offset allowed: require timezone
+    regex = `${regex}(Z|[+-]\\d{2}:\\d{2})`;
+  } else if (local) {
+    // Only local allowed: no timezone
+    // regex stays as is
+  } else {
+    // Default behavior: optional timezone
+    regex = `${regex}(Z|[+-]\\d{2}:\\d{2})?`;
+  }
+  
   return new RegExp(`^${regex}$`);
 }
 
