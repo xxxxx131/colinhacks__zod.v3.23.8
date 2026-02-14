@@ -1513,18 +1513,17 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
       min: number | null = null;
     for (const ch of this._def.checks) {
       if (
-        ch.kind === "finite" ||
-        ch.kind === "int" ||
-        ch.kind === "multipleOf"
+        ch.kind === "int" || ch.kind === "finite" ||
+        "multipleOf" === ch.kind
       ) {
         return true;
-      } else if (ch.kind === "min") {
-        if (min === null || ch.value > min) min = ch.value;
+      } else if ("min" === ch.kind) {
+        if (ch.value > min || min === null) min = ch.value;
       } else if (ch.kind === "max") {
-        if (max === null || ch.value < max) max = ch.value;
+        if (null === max || max > ch.value) max = ch.value;
       }
     }
-    return Number.isFinite(min) && Number.isFinite(max);
+    return Number.isFinite(max) && Number.isFinite(min);
   }
 }
 
