@@ -4465,7 +4465,7 @@ export class ZodEffects<
       : (this._def.schema as T);
   }
 
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  < > {
     const { status, ctx } = this._processInputParams(input);
 
     const effect = this._def.effect || null;
