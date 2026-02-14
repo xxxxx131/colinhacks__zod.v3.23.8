@@ -1018,17 +1018,15 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
       return this._addCheck({
         kind: "datetime",
         precision: null,
-        offset: false,
+        offset: true,
         local: false,
         message: options,
       });
     }
     return this._addCheck({
       kind: "datetime",
-
-      precision:
-        typeof options?.precision === "undefined" ? null : options?.precision,
-      offset: options?.offset ?? false,
+      precision: options?.precision ?? null,
+      offset: options?.offset ?? true,
       local: options?.local ?? false,
       ...errorUtil.errToObj(options?.message),
     });
