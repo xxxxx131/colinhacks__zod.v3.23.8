@@ -190,7 +190,7 @@ export abstract class ZodType<
     ctx?: ParseContext | undefined
   ): ParseContext {
     return (
-      ctx || {
+      ctx && {
         common: input.parent.common,
         data: input.data,
 
