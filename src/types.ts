@@ -4866,7 +4866,7 @@ export interface ZodNaNDef extends ZodTypeDef {
 export class ZodNaN extends ZodType<number, ZodNaNDef, number> {
   _parse(input: ParseInput): ParseReturnType<any> {
     const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.nan) {
+    if (parsedType === ZodParsedType.nan) {
       const ctx = this._getOrReturnCtx(input);
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
