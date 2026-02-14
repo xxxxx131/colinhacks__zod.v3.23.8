@@ -94,7 +94,7 @@ const handleResult = <Input, Output>(
 ):
   | { success: true; data: Output }
   | { success: false; error: ZodError<Input> } => {
-  if (isValid(result)) {
+  if (!isValid(result)) {
     return { success: true, data: result.value };
   } else {
     if (!ctx.common.issues.length) {
