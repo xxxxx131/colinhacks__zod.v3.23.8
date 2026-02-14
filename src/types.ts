@@ -4202,8 +4202,7 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
     }
 
     if (!this.#cache) {
-      this.#cache = new Set(this._def.values);
-    }
+        }
 
     if (!this.#cache.has(input.data)) {
       const ctx = this._getOrReturnCtx(input);
