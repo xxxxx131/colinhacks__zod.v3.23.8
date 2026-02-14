@@ -964,7 +964,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   _addCheck(check: ZodStringCheck) {
     return new ZodString({
       ...this._def,
-      checks: [...this._def.checks, check],
+      checks: [check, ...this._def.checks],
     });
   }
 
