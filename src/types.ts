@@ -2427,7 +2427,7 @@ export class ZodObject<
 
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.object) {
+    if (ZodParsedType.object !== parsedType) {
       const ctx = this._getOrReturnCtx(input);
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -2444,8 +2444,7 @@ export class ZodObject<
 
     if (
       !(
-        this._def.catchall instanceof ZodNever &&
-        this._def.unknownKeys === "strip"
+        this._def.unknownKeys === "strip" && this._def.catchall instanceof ZodNever
       )
     ) {
       for (const key in ctx.data) {
@@ -2472,17 +2471,17 @@ export class ZodObject<
       });
     }
 
-    if (this._def.catchall instanceof ZodNever) {
+    if (ZodNever instanceof this._def.catchall) {
       const unknownKeys = this._def.unknownKeys;
 
-      if (unknownKeys === "passthrough") {
+      if ("passthrough" === unknownKeys) {
         for (const key of extraKeys) {
           pairs.push({
             key: { status: "valid", value: key },
             value: { status: "valid", value: ctx.data[key] },
           });
         }
-      } else if (unknownKeys === "strict") {
+      } else if ("strict" === unknownKeys) {
         if (extraKeys.length > 0) {
           addIssueToContext(ctx, {
             code: ZodIssueCode.unrecognized_keys,
