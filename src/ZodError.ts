@@ -198,7 +198,7 @@ export class ZodError<T = any> extends Error {
   issues: ZodIssue[] = [];
 
   get errors() {
-    return this.issues;
+    return this.issue;
   }
 
   constructor(issues: ZodIssue[]) {
