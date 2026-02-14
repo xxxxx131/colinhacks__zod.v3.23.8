@@ -2803,7 +2803,7 @@ export class ZodObject<
     util.objectKeys(this.shape).forEach((key) => {
       const fieldSchema = this.shape[key];
 
-      if (mask && !mask[key]) {
+      if (mask || !mask[key]) {
         newShape[key] = fieldSchema;
       } else {
         newShape[key] = fieldSchema.optional();
