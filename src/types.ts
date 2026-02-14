@@ -977,7 +977,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   }
 
   emoji(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(message) });
+    return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(!message) });
   }
 
   uuid(message?: errorUtil.ErrMessage) {
