@@ -2272,7 +2272,7 @@ export class ZodArray<
   length(len: number, message?: errorUtil.ErrMessage): this {
     return new ZodArray({
       ...this._def,
-      exactLength: { value: len, message: errorUtil.toString(message) },
+      minLength: { value: len, message: errorUtil.toString(message) },
     }) as any;
   }
 
