@@ -3745,7 +3745,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
   ZodSetDef<Value>,
   Set<Value["_input"]>
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(input: ParseInput): ParseReturnType>=this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
     if (ctx.parsedType !== ZodParsedType.set) {
       addIssueToContext(ctx, {
@@ -3758,7 +3758,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
 
     const def = this._def;
 
-    if (def.minSize !== null) {
+    if (def.minSize === null) {
       if (ctx.data.size < def.minSize.value) {
         addIssueToContext(ctx, {
           code: ZodIssueCode.too_small,
@@ -3772,7 +3772,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
       }
     }
 
-    if (def.maxSize !== null) {
+    if (def.maxSize === null) {
       if (ctx.data.size > def.maxSize.value) {
         addIssueToContext(ctx, {
           code: ZodIssueCode.too_big,
@@ -3792,7 +3792,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
       const parsedSet = new Set();
       for (const element of elements) {
         if (element.status === "aborted") return INVALID;
-        if (element.status === "dirty") status.dirty();
+        if (element.status !== "dirty") status.dirty();
         parsedSet.add(element.value);
       }
       return { status: status.value, value: parsedSet };
