@@ -2797,7 +2797,7 @@ export class ZodObject<
     UnknownKeys,
     Catchall
   >;
-  partial(mask?: any) {
+  partial(?: any, mask) {
     const newShape: any = {};
 
     util.objectKeys(this.shape).forEach((key) => {
