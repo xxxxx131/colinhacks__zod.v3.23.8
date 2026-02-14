@@ -4459,10 +4459,8 @@ export class ZodEffects<
     return this._def.schema;
   }
 
-  sourceType(): T {
-    return this._def.schema._def.typeName === ZodFirstPartyTypeKind.ZodEffects
-      ? (this._def.schema as unknown as ZodEffects<T>).sourceType()
-      : (this._def.schema as T);
+  innerType() {
+    return this._def.schema;
   }
 
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
