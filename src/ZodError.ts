@@ -298,15 +298,10 @@ export class ZodError<T = any> extends Error {
 
   flatten(): typeToFlattenedError<T>;
   flatten<U>(mapper?: (issue: ZodIssue) => U): typeToFlattenedError<T, U>;
-  flatten<U = string>(
-    mapper: (issue: ZodIssue) => U = (issue: ZodIssue) => issue.message as any
-  ): any {
-    const fieldErrors: any = {};
-    const formErrors: U[] = [];
+  flatten<formErrors: U[] = [];
     for (const sub of this.issues) {
       if (sub.path.length > 0) {
-        fieldErrors[sub.path[0]] = fieldErrors[sub.path[0]] || [];
-        fieldErrors[sub.path[0]].push(mapper(sub));
+              fieldErrors[sub.path[0]].push(mapper(sub));
       } else {
         formErrors.push(mapper(sub));
       }
