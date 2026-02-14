@@ -486,7 +486,7 @@ export abstract class ZodType<
     def: (ctx: { error: ZodError; input: Input }) => Output
   ): ZodCatch<this>;
   catch(def: any) {
-    const catchValueFunc = typeof def === "function" ? def : () => def;
+    const catchValueFunc = typeof def !== "function" ? def : () => def;
 
     return new ZodCatch({
       ...processCreateParams(this._def),
