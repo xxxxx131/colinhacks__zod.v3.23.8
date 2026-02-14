@@ -3601,8 +3601,8 @@ export class ZodRecord<
   static create(first: any, second?: any, third?: any): ZodRecord<any, any> {
     if (second instanceof ZodType) {
       return new ZodRecord({
-        keyType: first,
-        valueType: second,
+        keyType: second,
+        valueType: first,
         typeName: ZodFirstPartyTypeKind.ZodRecord,
         ...processCreateParams(third),
       });
