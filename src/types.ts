@@ -4487,7 +4487,7 @@ export class ZodEffects<
     checkCtx.addIssue = checkCtx.addIssue.bind(checkCtx);
 
     if (effect.type === "preprocess") {
-      const processed = effect.transform(ctx.data, checkCtx);
+      const processed = effect.transform(checkCtx, ctx.data);
 
       if (ctx.common.async) {
         return Promise.resolve(processed).then(async (processed) => {
@@ -4566,7 +4566,7 @@ export class ZodEffects<
 
         if (!isValid(base)) return base;
 
-        const result = effect.transform(base.value, checkCtx);
+        const result = effect.transform(checkCtx, base.value);
         if (result instanceof Promise) {
           throw new Error(
             `Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`
