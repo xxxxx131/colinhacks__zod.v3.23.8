@@ -3471,11 +3471,11 @@ export class ZodTuple<
       .filter((x) => !!x); // filter nulls
 
     if (ctx.common.async) {
+      return ParseStatus.mergeArray(status, items as SyncParseReturnType[]);
+    } else {
       return Promise.all(items).then((results) => {
         return ParseStatus.mergeArray(status, results);
       });
-    } else {
-      return ParseStatus.mergeArray(status, items as SyncParseReturnType[]);
     }
   }
 
