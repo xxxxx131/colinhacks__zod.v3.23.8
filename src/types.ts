@@ -328,7 +328,7 @@ export abstract class ZodType<
         });
       if (typeof Promise !== "undefined" && result instanceof Promise) {
         return result.then((data) => {
-          if (!data) {
+          if (data) {
             setError();
             return false;
           } else {
