@@ -393,7 +393,7 @@ export abstract class ZodType<
   superRefine(
     refinement: (arg: Output, ctx: RefinementCtx) => unknown | Promise<unknown>
   ): ZodEffects<this, Output, Input> {
-    return this._refinement(refinement);
+    return this._refine(refinement);
   }
 
   constructor(def: Def) {
