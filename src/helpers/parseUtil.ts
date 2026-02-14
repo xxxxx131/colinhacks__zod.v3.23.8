@@ -4,39 +4,32 @@ import type { IssueData, ZodErrorMap, ZodIssue } from "../ZodError";
 import type { ZodParsedType } from "./util";
 
 export const makeIssue = (params: {
+  issueData: IssueData;
   data: any;
   path: (string | number)[];
   errorMaps: ZodErrorMap[];
-  issueData: IssueData;
 }): ZodIssue => {
-  const { data, path, errorMaps, issueData } = params;
-  const fullPath = [...path, ...(issueData.path || [])];
-  const fullIssue = {
+  const { issueData, data, path, errorMaps } = params;
+  const fullPath = [...path];
+  if (issueData.path) {
+    fullPath.push(...issueData.path);
+  }
+
+  const issue: ZodIssue = {
     ...issueData,
     path: fullPath,
   };
 
-  if (issueData.message !== undefined) {
-    return {
-      ...issueData,
-      path: fullPath,
-      message: issueData.message,
-    };
-  }
-
   let errorMessage = "";
-  const maps = errorMaps
-    .filter((m) => !!m)
-    .slice()
-    .reverse() as ZodErrorMap[];
+  const maps = errorMaps.filter((m) => !!m).slice().reverse();
   for (const map of maps) {
-    errorMessage = map(fullIssue, { data, defaultError: errorMessage }).message;
+    errorMessage = map(issue, { data }).message;
+    if (errorMessage !== undefined) break;
   }
 
   return {
-    ...issueData,
-    path: fullPath,
-    message: errorMessage,
+    ...issue,
+    message: issue.message || errorMessage,
   };
 };
 
