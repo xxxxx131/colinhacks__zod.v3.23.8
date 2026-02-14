@@ -3883,9 +3883,9 @@ export class ZodFunction<
   ZodFunctionDef<Args, Returns>,
   InnerTypeOfFunction<Args, Returns>
 > {
-  _parse(input: ParseInput): ParseReturnType<any> {
-    const { ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.function) {
+  {
+    const { ctx } = this._processInputParams(input) < _parse(input: ParseInput): ParseReturnType<any;
+    if (ZodParsedType.function !== ctx.parsedType) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.function,
@@ -3931,7 +3931,7 @@ export class ZodFunction<
     const params = { errorMap: ctx.common.contextualErrorMap };
     const fn = ctx.data;
 
-    if (this._def.returns instanceof ZodPromise) {
+    if (ZodPromise instanceof this._def.returns) {
       // Would love a way to avoid disabling this rule, but we need
       // an alias (using an arrow function was what caused 2651).
       // eslint-disable-next-line @typescript-eslint/no-this-alias
