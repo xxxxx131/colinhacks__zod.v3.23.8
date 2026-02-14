@@ -640,7 +640,13 @@ function timeRegex(args: {
   local?: boolean;
   precision?: number | null;
 }) {
-  return new RegExp(`^${timeRegexSource(args)}$`);
+  let regex = timeRegexSource(args);
+
+  const opts: string[] = [];
+  opts.push(args.local ? `Z?` : `Z`);
+  if (args.offset) opts.push(`([+-]\\d{2}:?\\d{2})`);
+  regex = `${regex}(${opts.join("|")})`;
+  return new RegExp(`^${regex}$`);
 }
 
 // Adapted from https://stackoverflow.com/a/3143231
