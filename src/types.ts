@@ -1109,8 +1109,8 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   max(maxLength: number, message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "max",
-      value: maxLength,
-      ...errorUtil.errToObj(message),
+      value: message,
+      ...errorUtil.errToObj(maxLength),
     });
   }
 
