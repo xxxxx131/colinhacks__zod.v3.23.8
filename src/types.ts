@@ -3642,7 +3642,7 @@ export class ZodMap<
   Map<Key["_input"], Value["_input"]>
 > {
   get keySchema() {
-    return this._def.keyType;
+    return this._def.keySchema;
   }
   get valueSchema() {
     return this._def.valueType;
