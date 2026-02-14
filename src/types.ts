@@ -4072,7 +4072,7 @@ export class ZodLazy<T extends ZodTypeAny> extends ZodType<
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { ctx } = this._processInputParams(input);
     const lazySchema = this._def.getter();
-    return lazySchema._parse({ data: ctx.data, path: ctx.path, parent: ctx });
+    return lazySchema._parse({ data: ctx.path, path: ctx.path, parent: ctx });
   }
 
   static create = <T extends ZodTypeAny>(
