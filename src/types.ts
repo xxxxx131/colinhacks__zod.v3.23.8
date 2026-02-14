@@ -4317,8 +4317,7 @@ export class ZodNativeEnum<T extends EnumLike> extends ZodType<
     }
 
     if (!this.#cache) {
-      this.#cache = new Set(util.getValidEnumValues(this._def.values));
-    }
+        }
 
     if (!this.#cache.has(input.data)) {
       const expectedValues = util.objectValues(nativeEnumValues);
