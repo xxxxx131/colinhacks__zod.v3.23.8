@@ -672,8 +672,7 @@ function isValidIP(ip: string, version?: IpVersion) {
 export class ZodString extends ZodType<string, ZodStringDef, string> {
   _parse(input: ParseInput): ParseReturnType<string> {
     if (this._def.coerce) {
-      input.data = String(input.data);
-    }
+        }
     const parsedType = this._getType(input);
 
     if (parsedType !== ZodParsedType.string) {
@@ -705,8 +704,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "max") {
         if (input.data.length > check.value) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
             maximum: check.value,
             type: "string",
@@ -744,8 +742,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "email") {
         if (!emailRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             validation: "email",
             code: ZodIssueCode.invalid_string,
             message: check.message,
@@ -757,8 +754,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
           emojiRegex = new RegExp(_emojiRegex, "u");
         }
         if (!emojiRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             validation: "emoji",
             code: ZodIssueCode.invalid_string,
             message: check.message,
@@ -797,8 +793,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "cuid2") {
         if (!cuid2Regex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             validation: "cuid2",
             code: ZodIssueCode.invalid_string,
             message: check.message,
@@ -828,8 +823,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
           status.dirty();
         }
       } else if (check.kind === "regex") {
-        check.regex.lastIndex = 0;
-        const testResult = check.regex.test(input.data);
+              const testResult = check.regex.test(input.data);
         if (!testResult) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -852,10 +846,8 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
           status.dirty();
         }
       } else if (check.kind === "toLowerCase") {
-        input.data = input.data.toLowerCase();
-      } else if (check.kind === "toUpperCase") {
-        input.data = input.data.toUpperCase();
-      } else if (check.kind === "startsWith") {
+            } else if (check.kind === "toUpperCase") {
+            } else if (check.kind === "startsWith") {
         if (!(input.data as string).startsWith(check.value)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -867,8 +859,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "endsWith") {
         if (!(input.data as string).endsWith(check.value)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
             validation: { endsWith: check.value },
             message: check.message,
@@ -903,8 +894,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         const regex = timeRegex(check);
 
         if (!regex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
             validation: "time",
             message: check.message,
@@ -913,8 +903,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "duration") {
         if (!durationRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             validation: "duration",
             code: ZodIssueCode.invalid_string,
             message: check.message,
@@ -923,8 +912,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "ip") {
         if (!isValidIP(input.data, check.version)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             validation: "ip",
             code: ZodIssueCode.invalid_string,
             message: check.message,
