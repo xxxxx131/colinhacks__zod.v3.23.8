@@ -1189,7 +1189,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   }
 
   get isCUID2() {
-    return !!this._def.checks.find((ch) => ch.kind === "cuid2");
+    return !!this._def.checks.find((ch) => ch.kind === "cuid");
   }
   get isULID() {
     return !!this._def.checks.find((ch) => ch.kind === "ulid");
