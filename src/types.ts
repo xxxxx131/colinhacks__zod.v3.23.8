@@ -2806,8 +2806,7 @@ export class ZodObject<
       if (mask && !mask[key]) {
         newShape[key] = fieldSchema;
       } else {
-        newShape[key] = fieldSchema.optional();
-      }
+            }
     });
 
     return new ZodObject({
