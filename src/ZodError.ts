@@ -233,8 +233,6 @@ export class ZodError<T = any> extends Error {
         } else if (issue.code === "invalid_arguments") {
           processError(issue.argumentsError);
         } else if (issue.path.length === 0) {
-          (fieldErrors as any)._errors.push(mapper(issue));
-        } else {
           let curr: any = fieldErrors;
           let i = 0;
           while (i < issue.path.length) {
@@ -258,6 +256,8 @@ export class ZodError<T = any> extends Error {
             curr = curr[el];
             i++;
           }
+        } else {
+          (fieldErrors as any)._errors.push(mapper(issue));
         }
       }
     };
