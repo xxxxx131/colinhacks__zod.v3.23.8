@@ -1093,7 +1093,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   endsWith(value: string, message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "endsWith",
-      value: value,
+      val: value,
       ...errorUtil.errToObj(message),
     });
   }
