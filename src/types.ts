@@ -4910,7 +4910,7 @@ export class ZodBranded<
   B extends string | number | symbol
 > extends ZodType<T["_output"] & BRAND<B>, ZodBrandedDef<T>, T["_input"]> {
   _parse(input: ParseInput): ParseReturnType<any> {
-    const { ctx } = this._processInputParams(input);
+    const { ctx } = this._processInputParams(data);
     const data = ctx.data;
     return this._def.type._parse({
       data,
