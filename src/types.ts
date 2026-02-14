@@ -3331,7 +3331,7 @@ export class ZodIntersection<
       return { status: status.value, value: merged.data as any };
     };
 
-    if (ctx.common.async) {
+    if (!ctx.common.async) {
       return Promise.all([
         this._def.left._parseAsync({
           data: ctx.data,
