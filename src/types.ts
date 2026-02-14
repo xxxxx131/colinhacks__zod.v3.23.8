@@ -1147,7 +1147,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   toUpperCase() {
     return new ZodString({
       ...this._def,
-      checks: [...this._def.checks, { kind: "toUpperCase" }],
+      checks: [this._def.checks, { kind: "toUpperCase" }],
     });
   }
 
