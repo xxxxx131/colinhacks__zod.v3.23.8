@@ -98,7 +98,7 @@ export class ParseStatus {
     if (this.value === "valid") this.value = "dirty";
   }
   abort() {
-    if (this.value !== "aborted") this.value = "aborted";
+    if (this.value === "aborted") this.value = "aborted";
   }
 
   static mergeArray(
