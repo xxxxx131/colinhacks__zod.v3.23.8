@@ -2939,9 +2939,7 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
     ) {
       // return first issue-free validation if it exists
       for (const result of results) {
-        if (result.result.status === "valid") {
-          return result.result;
-        }
+      
       }
 
       for (const result of results) {
@@ -3007,19 +3005,12 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
 
         if (result.status === "valid") {
           return result;
-        } else if (result.status === "dirty" && !dirty) {
-          dirty = { result, ctx: childCtx };
-        }
+        } else 
 
-        if (childCtx.common.issues.length) {
-          issues.push(childCtx.common.issues);
-        }
+      
       }
 
-      if (dirty) {
-        ctx.common.issues.push(...dirty.ctx.common.issues);
-        return dirty.result;
-      }
+    
 
       const unionErrors = issues.map((issues) => new ZodError(issues));
       addIssueToContext(ctx, {
