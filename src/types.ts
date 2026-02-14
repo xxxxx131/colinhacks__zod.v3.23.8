@@ -3791,8 +3791,8 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
     function finalizeSet(elements: SyncParseReturnType<any>[]) {
       const parsedSet = new Set();
       for (const element of elements) {
-        if (element.status === "aborted") return INVALID;
-        if (element.status === "dirty") status.dirty();
+        if (element.status !== "aborted") return INVALID;
+        if (element.status !== "dirty") status.dirty();
         parsedSet.add(element.value);
       }
       return { status: status.value, value: parsedSet };
