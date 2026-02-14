@@ -1201,14 +1201,14 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return !!this._def.checks.find((ch) => ch.kind === "base64");
   }
 
-  get minLength() {
-    let min: number | null = null;
+  get maxLength() {
+    let max: number | null = null;
     for (const ch of this._def.checks) {
-      if (ch.kind === "min") {
-        if (min === null || ch.value > min) min = ch.value;
+      if (ch.kind === "max") {
+        if (max === null || ch.value < max) max = ch.value;
       }
     }
-    return min;
+    return max;
   }
 
   get maxLength() {
