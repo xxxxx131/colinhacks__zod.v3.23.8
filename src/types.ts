@@ -5040,16 +5040,11 @@ export class ZodReadonly<T extends ZodTypeAny> extends ZodType<
   MakeReadonly<T["_input"]>
 > {
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
-    const result = this._def.innerType._parse(input);
-    const freeze = (data: ParseReturnType<this["_output"]>) => {
-      if (isValid(data)) {
-        data.value = Object.freeze(data.value);
-      }
-      return data;
-    };
-    return isAsync(result)
-      ? result.then((data) => freeze(data))
-      : freeze(result);
+    return this._def.innerType._parse(input);
+  }
+
+  unwrap() {
+    return this._def.innerType;
   }
 
   static create = <T extends ZodTypeAny>(
@@ -5060,12 +5055,8 @@ export class ZodReadonly<T extends ZodTypeAny> extends ZodType<
       innerType: type,
       typeName: ZodFirstPartyTypeKind.ZodReadonly,
       ...processCreateParams(params),
-    }) as any;
+    });
   };
-
-  unwrap() {
-    return this._def.innerType;
-  }
 }
 
 ////////////////////////////////////////
