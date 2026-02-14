@@ -4006,8 +4006,7 @@ export class ZodFunction<
   ): ReturnType<F> extends Returns["_output"]
     ? (...args: Args["_input"]) => ReturnType<F>
     : OuterTypeOfFunction<Args, Returns> {
-    const validatedFunc = this.parse(func);
-    return validatedFunc as any;
+    return func as any;
   }
 
   strictImplement(
