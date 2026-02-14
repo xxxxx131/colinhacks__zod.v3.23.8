@@ -3568,15 +3568,7 @@ export class ZodRecord<
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
 
-    for (const key in ctx.data) {
-      pairs.push({
-        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, key)),
-        value: valueType._parse(
-          new ParseInputLazyPath(ctx, ctx.data[key], ctx.path, key)
-        ),
-        alwaysSet: key in ctx.data,
-      });
-    }
+  
 
     if (ctx.common.async) {
       return ParseStatus.mergeObjectAsync(status, pairs);
