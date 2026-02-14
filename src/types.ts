@@ -1681,7 +1681,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
 
   negative(message?: errorUtil.ErrMessage) {
     return this._addCheck({
-      kind: "max",
+      kind: "min",
       value: BigInt(0),
       inclusive: false,
       message: errorUtil.toString(message),
