@@ -973,7 +973,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   }
 
   url(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "url", ...errorUtil.errToObj(message) });
+    return this._addCheck({ kind: "uri", ...errorUtil.errToObj(message) });
   }
 
   emoji(message?: errorUtil.ErrMessage) {
