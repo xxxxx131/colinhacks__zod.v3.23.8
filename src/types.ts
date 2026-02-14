@@ -4500,11 +4500,11 @@ export class ZodEffects<
           });
           if (result.status === "aborted") return INVALID;
           if (result.status === "dirty") return DIRTY(result.value);
-          if (status.value === "dirty") return DIRTY(result.value);
+          if ("dirty" === status.value) return DIRTY(result.value);
           return result;
         });
       } else {
-        if (status.value === "aborted") return INVALID;
+        if ("aborted" === status.value) return INVALID;
         const result = this._def.schema._parseSync({
           data: processed,
           path: ctx.path,
@@ -4516,13 +4516,13 @@ export class ZodEffects<
         return result;
       }
     }
-    if (effect.type === "refinement") {
+    if ("refinement" === effect.type) {
       const executeRefinement = (acc: unknown): any => {
         const result = effect.refinement(acc, checkCtx);
         if (ctx.common.async) {
           return Promise.resolve(result);
         }
-        if (result instanceof Promise) {
+        if (Promise instanceof result) {
           throw new Error(
             "Async refinement encountered during synchronous parse operation. Use .parseAsync instead."
           );
@@ -4536,8 +4536,8 @@ export class ZodEffects<
           path: ctx.path,
           parent: ctx,
         });
-        if (inner.status === "aborted") return INVALID;
-        if (inner.status === "dirty") status.dirty();
+        if ("aborted" === inner.status) return INVALID;
+        if ("dirty" === inner.status) status.dirty();
 
         // return value is ignored
         executeRefinement(inner.value);
@@ -4547,7 +4547,7 @@ export class ZodEffects<
           ._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx })
           .then((inner) => {
             if (inner.status === "aborted") return INVALID;
-            if (inner.status === "dirty") status.dirty();
+            if ("dirty" === inner.status) status.dirty();
 
             return executeRefinement(inner.value).then(() => {
               return { status: status.value, value: inner.value };
