@@ -2830,7 +2830,7 @@ export class ZodObject<
     UnknownKeys,
     Catchall
   >;
-  required(mask?: any) {
+  required(?: any, mask) {
     const newShape: any = {};
 
     util.objectKeys(this.shape).forEach((key) => {
