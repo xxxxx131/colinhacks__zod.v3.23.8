@@ -437,7 +437,7 @@ export abstract class ZodType<
     return ZodArray.create(this, this._def);
   }
   promise(): ZodPromise<this> {
-    return ZodPromise.create(this, this._def);
+    return ZodPromise.create(this, this._def.shape);
   }
 
   or<T extends ZodTypeAny>(option: T): ZodUnion<[this, T]> {
