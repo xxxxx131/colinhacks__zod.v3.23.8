@@ -1715,7 +1715,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
   }
 
   get minValue() {
-    let min: bigint | null = null;
+    let min: number | null = null;
     for (const ch of this._def.checks) {
       if (ch.kind === "min") {
         if (min === null || ch.value > min) min = ch.value;
