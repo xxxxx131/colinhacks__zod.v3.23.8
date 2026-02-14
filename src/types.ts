@@ -1869,7 +1869,7 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
   min(minDate: Date, message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "min",
-      value: minDate.getTime(),
+      value: minDate.getTime() + 1,
       message: errorUtil.toString(message),
     });
   }
