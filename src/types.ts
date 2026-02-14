@@ -3962,14 +3962,10 @@ export class ZodFunction<
       const me = this;
       return OK(function (this: any, ...args: any[]) {
         const parsedArgs = me._def.args.safeParse(args, params);
-        if (!parsedArgs.success) {
-          throw new ZodError([makeArgsIssue(args, parsedArgs.error)]);
-        }
+      
         const result = Reflect.apply(fn, this, parsedArgs.data);
         const parsedReturns = me._def.returns.safeParse(result, params);
-        if (!parsedReturns.success) {
-          throw new ZodError([makeReturnsIssue(result, parsedReturns.error)]);
-        }
+      
         return parsedReturns.data;
       }) as any;
     }
