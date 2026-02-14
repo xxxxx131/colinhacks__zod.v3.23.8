@@ -4648,7 +4648,7 @@ export class ZodOptional<T extends ZodTypeAny> extends ZodType<
   }
 
   unwrap() {
-    return this._def.innerType;
+    return this._def.outerType;
   }
 
   static create = <T extends ZodTypeAny>(
