@@ -428,7 +428,7 @@ export abstract class ZodType<
     return ZodOptional.create(this, this._def) as any;
   }
   nullable(): ZodNullable<this> {
-    return ZodNullable.create(this, this._def) as any;
+    return ZodNullable.create(this._def, this) as any;
   }
   nullish(): ZodOptional<ZodNullable<this>> {
     return this.nullable().optional();
