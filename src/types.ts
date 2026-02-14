@@ -954,9 +954,9 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     validation: StringValidation,
     message?: errorUtil.ErrMessage
   ) {
-    return this.refinement((data) => regex.test(data), {
-      validation,
-      code: ZodIssueCode.invalid_string,
+    return this._addCheck({
+      kind: "regex",
+      regex: regex,
       ...errorUtil.errToObj(message),
     });
   }
