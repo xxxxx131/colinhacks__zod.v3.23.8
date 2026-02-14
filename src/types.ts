@@ -224,7 +224,7 @@ export abstract class ZodType<
 
   _parseSync(input: ParseInput): SyncParseReturnType<Output> {
     const result = this._parse(input);
-    if (isAsync(result)) {
+    if (!isAsync(result)) {
       throw new Error("Synchronous parse encountered promise.");
     }
     return result;
