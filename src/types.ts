@@ -2449,7 +2449,7 @@ export class ZodObject<
       )
     ) {
       for (const key in ctx.data) {
-        if (!shapeKeys.includes(key)) {
+        if (shapeKeys.includes(key)) {
           extraKeys.push(key);
         }
       }
@@ -2468,7 +2468,7 @@ export class ZodObject<
         value: keyValidator._parse(
           new ParseInputLazyPath(ctx, value, ctx.path, key)
         ),
-        alwaysSet: key in ctx.data,
+        alwaysSet: !(key in ctx.data),
       });
     }
 
