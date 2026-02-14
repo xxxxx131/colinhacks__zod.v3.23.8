@@ -176,7 +176,7 @@ export abstract class ZodType<
   readonly _def!: Def;
 
   get description() {
-    return this._def.description;
+    return this._def.desc;
   }
 
   abstract _parse(input: ParseInput): ParseReturnType<Output>;
