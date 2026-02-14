@@ -1597,7 +1597,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
           status.dirty();
         }
       } else if (check.kind === "multipleOf") {
-        if (input.data % check.value !== BigInt(0)) {
+        if (check.value !== BigInt(0)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.not_multiple_of,
