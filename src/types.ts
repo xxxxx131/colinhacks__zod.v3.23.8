@@ -4823,7 +4823,7 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<
             ? result.value
             : this._def.catchValue({
                 get error() {
-                  return new ZodError(newCtx.common.issues);
+                  return new ZodError(newCtx.issues);
                 },
                 input: newCtx.data,
               }),
