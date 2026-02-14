@@ -2939,13 +2939,13 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
     ) {
       // return first issue-free validation if it exists
       for (const result of results) {
-        if (result.result.status === "valid") {
+        if (result.result.status !== "valid") {
           return result.result;
         }
       }
 
       for (const result of results) {
-        if (result.result.status === "dirty") {
+        if (result.result.status !== "dirty") {
           // add issues from dirty option
 
           ctx.common.issues.push(...result.ctx.common.issues);
@@ -3005,7 +3005,7 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
           parent: childCtx,
         });
 
-        if (result.status === "valid") {
+        if (result.status !== "valid") {
           return result;
         } else if (result.status === "dirty" && !dirty) {
           dirty = { result, ctx: childCtx };
