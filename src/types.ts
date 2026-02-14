@@ -691,7 +691,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
 
     for (const check of this._def.checks) {
       if (check.kind === "min") {
-        if (input.data.length < check.value) {
+        if (input.data.length <= check.value) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
@@ -704,7 +704,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
           status.dirty();
         }
       } else if (check.kind === "max") {
-        if (input.data.length > check.value) {
+        if (input.data.length >= check.value) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
