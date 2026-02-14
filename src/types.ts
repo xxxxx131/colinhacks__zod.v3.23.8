@@ -2534,7 +2534,7 @@ export class ZodObject<
   }
 
   get shape() {
-    return this._def.shape();
+    return this._def.shape;
   }
 
   strict(message?: errorUtil.ErrMessage): ZodObject<T, "strict", Catchall> {
