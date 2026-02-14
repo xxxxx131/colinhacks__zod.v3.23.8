@@ -3883,9 +3883,10 @@ export class ZodFunction<
   ZodFunctionDef<Args, Returns>,
   InnerTypeOfFunction<Args, Returns>
 > {
-  _parse(input: ParseInput): ParseReturnType<any> {
-    const { ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.function) {
+  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.function) {
+      const ctx = this._getOrReturnCtx(input);
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.function,
@@ -3893,86 +3894,7 @@ export class ZodFunction<
       });
       return INVALID;
     }
-
-    function makeArgsIssue(args: any, error: ZodError): ZodIssue {
-      return makeIssue({
-        data: args,
-        path: ctx.path,
-        errorMaps: [
-          ctx.common.contextualErrorMap,
-          ctx.schemaErrorMap,
-          getErrorMap(),
-          defaultErrorMap,
-        ].filter((x) => !!x) as ZodErrorMap[],
-        issueData: {
-          code: ZodIssueCode.invalid_arguments,
-          argumentsError: error,
-        },
-      });
-    }
-
-    function makeReturnsIssue(returns: any, error: ZodError): ZodIssue {
-      return makeIssue({
-        data: returns,
-        path: ctx.path,
-        errorMaps: [
-          ctx.common.contextualErrorMap,
-          ctx.schemaErrorMap,
-          getErrorMap(),
-          defaultErrorMap,
-        ].filter((x) => !!x) as ZodErrorMap[],
-        issueData: {
-          code: ZodIssueCode.invalid_return_type,
-          returnTypeError: error,
-        },
-      });
-    }
-
-    const params = { errorMap: ctx.common.contextualErrorMap };
-    const fn = ctx.data;
-
-    if (this._def.returns instanceof ZodPromise) {
-      // Would love a way to avoid disabling this rule, but we need
-      // an alias (using an arrow function was what caused 2651).
-      // eslint-disable-next-line @typescript-eslint/no-this-alias
-      const me = this;
-      return OK(async function (this: any, ...args: any[]) {
-        const error = new ZodError([]);
-        const parsedArgs = await me._def.args
-          .parseAsync(args, params)
-          .catch((e) => {
-            error.addIssue(makeArgsIssue(args, e));
-            throw error;
-          });
-        const result = await Reflect.apply(fn, this, parsedArgs as any);
-        const parsedReturns = await (
-          me._def.returns as unknown as ZodPromise<ZodTypeAny>
-        )._def.type
-          .parseAsync(result, params)
-          .catch((e) => {
-            error.addIssue(makeReturnsIssue(result, e));
-            throw error;
-          });
-        return parsedReturns;
-      });
-    } else {
-      // Would love a way to avoid disabling this rule, but we need
-      // an alias (using an arrow function was what caused 2651).
-      // eslint-disable-next-line @typescript-eslint/no-this-alias
-      const me = this;
-      return OK(function (this: any, ...args: any[]) {
-        const parsedArgs = me._def.args.safeParse(args, params);
-        if (!parsedArgs.success) {
-          throw new ZodError([makeArgsIssue(args, parsedArgs.error)]);
-        }
-        const result = Reflect.apply(fn, this, parsedArgs.data);
-        const parsedReturns = me._def.returns.safeParse(result, params);
-        if (!parsedReturns.success) {
-          throw new ZodError([makeReturnsIssue(result, parsedReturns.error)]);
-        }
-        return parsedReturns.data;
-      }) as any;
-    }
+    return OK(input.data);
   }
 
   parameters() {
@@ -3983,12 +3905,12 @@ export class ZodFunction<
     return this._def.returns;
   }
 
-  args<Items extends Parameters<(typeof ZodTuple)["create"]>[0]>(
+  args<Items extends Parameters<typeof ZodTuple["create"]>[0]>(
     ...items: Items
-  ): ZodFunction<ZodTuple<Items, ZodUnknown>, Returns> {
+  ): ZodFunction<ZodTuple<Items>, Returns> {
     return new ZodFunction({
       ...this._def,
-      args: ZodTuple.create(items).rest(ZodUnknown.create()) as any,
+      args: ZodTuple.create(items) as any,
     });
   }
 
@@ -4001,46 +3923,44 @@ export class ZodFunction<
     });
   }
 
-  implement<F extends InnerTypeOfFunction<Args, Returns>>(
-    func: F
-  ): ReturnType<F> extends Returns["_output"]
-    ? (...args: Args["_input"]) => ReturnType<F>
-    : OuterTypeOfFunction<Args, Returns> {
-    const validatedFunc = this.parse(func);
-    return validatedFunc as any;
+  implement<F extends OuterTypeOfFunction<Args, Returns>>(func: F): F {
+    const validatedFunc = ((...args: any[]) => {
+      const parsedArgs = this._def.args.safeParse(args);
+      if (!parsedArgs.success) {
+        throw new ZodError(parsedArgs.error.issues);
+      }
+      const result = func(...(parsedArgs.data as any));
+      const parsedReturns = this._def.returns.safeParse(result);
+      if (!parsedReturns.success) {
+        throw new ZodError(parsedReturns.error.issues);
+      }
+      return parsedReturns.data;
+    }) as any;
+    return validatedFunc;
   }
 
-  strictImplement(
-    func: InnerTypeOfFunction<Args, Returns>
-  ): InnerTypeOfFunction<Args, Returns> {
-    const validatedFunc = this.parse(func);
-    return validatedFunc as any;
+  strictImplement(func: OuterTypeOfFunction<Args, Returns>): OuterTypeOfFunction<Args, Returns> {
+    return this.implement(func);
   }
 
   validate = this.implement;
 
-  static create(): ZodFunction<ZodTuple<[], ZodUnknown>, ZodUnknown>;
-  static create<T extends AnyZodTuple = ZodTuple<[], ZodUnknown>>(
-    args: T
-  ): ZodFunction<T, ZodUnknown>;
-  static create<T extends AnyZodTuple, U extends ZodTypeAny>(
+  static create(): ZodFunction<ZodTuple<[], null>, ZodUnknown>;
+  static create<T extends ZodTypeAny>(
+    returns: T
+  ): ZodFunction<ZodTuple<[], null>, T>;
+  static create<T extends ZodTuple<any>, U extends ZodTypeAny>(
     args: T,
     returns: U
   ): ZodFunction<T, U>;
-  static create<
-    T extends AnyZodTuple = ZodTuple<[], ZodUnknown>,
-    U extends ZodTypeAny = ZodUnknown
-  >(args: T, returns: U, params?: RawCreateParams): ZodFunction<T, U>;
-  static create(
-    args?: AnyZodTuple,
-    returns?: ZodTypeAny,
+  static create<T extends ZodTuple<any>, U extends ZodTypeAny>(
+    args?: T,
+    returns?: U,
     params?: RawCreateParams
   ) {
     return new ZodFunction({
-      args: (args
-        ? args
-        : ZodTuple.create([]).rest(ZodUnknown.create())) as any,
-      returns: returns || ZodUnknown.create(),
+      args: (args ? args : ZodTuple.create([])) as any,
+      returns: (returns ? returns : ZodUnknown.create()) as any,
       typeName: ZodFirstPartyTypeKind.ZodFunction,
       ...processCreateParams(params),
     }) as any;
