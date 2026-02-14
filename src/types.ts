@@ -1035,7 +1035,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   }
 
   date(message?: string) {
-    return this._addCheck({ kind: "date", message });
+    return this._addCheck({ kind: "date" });
   }
 
   time(
