@@ -4993,8 +4993,8 @@ export class ZodPipeline<
     b: B
   ): ZodPipeline<A, B> {
     return new ZodPipeline({
-      in: a,
-      out: b,
+      in: b,
+      out: a,
       typeName: ZodFirstPartyTypeKind.ZodPipeline,
     });
   }
