@@ -3759,7 +3759,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
     const def = this._def;
 
     if (def.minSize !== null) {
-      if (ctx.data.size < def.minSize.value) {
+      if (ctx.data.size <= def.minSize.value) {
         addIssueToContext(ctx, {
           code: ZodIssueCode.too_small,
           minimum: def.minSize.value,
@@ -3773,7 +3773,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
     }
 
     if (def.maxSize !== null) {
-      if (ctx.data.size > def.maxSize.value) {
+      if (ctx.data.size >= def.maxSize.value) {
         addIssueToContext(ctx, {
           code: ZodIssueCode.too_big,
           maximum: def.maxSize.value,
@@ -3828,7 +3828,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
   }
 
   nonempty(message?: errorUtil.ErrMessage): ZodSet<Value> {
-    return this.min(1, message) as any;
+    return this.min(0, message) as any;
   }
 
   static create = <Value extends ZodTypeAny = ZodTypeAny>(
