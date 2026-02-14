@@ -4778,57 +4778,42 @@ export interface ZodCatchDef<T extends ZodTypeAny = ZodTypeAny>
 export class ZodCatch<T extends ZodTypeAny> extends ZodType<
   T["_output"],
   ZodCatchDef<T>,
-  unknown // any input will pass validation // T["_input"]
+  unknown // any input will pass validation
 > {
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { ctx } = this._processInputParams(input);
-
-    // newCtx is used to not collect issues from inner types in ctx
-    const newCtx: ParseContext = {
+    
+    // Create a new context for the inner type parsing to capture issues separately
+    const innerCtx: ParseContext = {
       ...ctx,
       common: {
         ...ctx.common,
         issues: [],
       },
+      parent: null,
     };
 
-    const result = this._def.innerType._parse({
-      data: newCtx.data,
-      path: newCtx.path,
-      parent: {
-        ...newCtx,
-      },
+    const result = this._def.innerType._parseSync({
+      data: ctx.data,
+      path: ctx.path,
+      parent: innerCtx,
     });
 
-    if (isAsync(result)) {
-      return result.then((result) => {
-        return {
-          status: "valid",
-          value:
-            result.status === "valid"
-              ? result.value
-              : this._def.catchValue({
-                  get error() {
-                    return new ZodError(newCtx.common.issues);
-                  },
-                  input: newCtx.data,
-                }),
-        };
-      });
-    } else {
-      return {
-        status: "valid",
-        value:
-          result.status === "valid"
-            ? result.value
-            : this._def.catchValue({
-                get error() {
-                  return new ZodError(newCtx.common.issues);
-                },
-                input: newCtx.data,
-              }),
-      };
+    if (result.status === "valid") {
+      return result;
     }
+
+    // If parsing failed, use the catch value
+    const catchValue = this._def.catchValue({
+      error: new ZodError(innerCtx.common.issues),
+      input: ctx.data,
+    });
+
+    return this._def.innerType._parse({
+      data: catchValue,
+      path: ctx.path,
+      parent: ctx,
+    });
   }
 
   removeCatch() {
@@ -4838,16 +4823,17 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<
   static create = <T extends ZodTypeAny>(
     type: T,
     params: RawCreateParams & {
-      catch: T["_output"] | (() => T["_output"]);
+      catch: T["_output"] | ((ctx: { error: ZodError; input: unknown }) => T["_output"]);
     }
   ): ZodCatch<T> => {
+    const catchValueFunc = typeof params.catch === "function" ? params.catch : () => params.catch;
+
     return new ZodCatch({
       innerType: type,
+      catchValue: catchValueFunc,
       typeName: ZodFirstPartyTypeKind.ZodCatch,
-      catchValue:
-        typeof params.catch === "function" ? params.catch : () => params.catch,
       ...processCreateParams(params),
-    });
+    }) as any;
   };
 }
 
