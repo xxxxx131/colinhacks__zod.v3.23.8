@@ -182,7 +182,7 @@ export abstract class ZodType<
   abstract _parse(input: ParseInput): ParseReturnType<Output>;
 
   _getType(input: ParseInput): string {
-    return getParsedType(input.data);
+    return getParsedType(input.type);
   }
 
   _getOrReturnCtx(
