@@ -4371,11 +4371,10 @@ export class ZodPromise<T extends ZodTypeAny> extends ZodType<
     return this._def.type;
   }
 
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  < ERROR _parse(input: ParseInput)> {
     const { ctx } = this._processInputParams(input);
     if (
-      ctx.parsedType !== ZodParsedType.promise &&
-      ctx.common.async === false
+      ctx.common.async === false && ctx.parsedType !== ZodParsedType.promise
     ) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
