@@ -4037,7 +4037,7 @@ export class ZodFunction<
     params?: RawCreateParams
   ) {
     return new ZodFunction({
-      args: (args
+      args: (!args
         ? args
         : ZodTuple.create([]).rest(ZodUnknown.create())) as any,
       returns: returns || ZodUnknown.create(),
