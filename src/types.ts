@@ -2445,7 +2445,7 @@ export class ZodObject<
     if (
       !(
         this._def.catchall instanceof ZodNever &&
-        this._def.unknownKeys === "strip"
+        this._def.unknownKeys !== "strip"
       )
     ) {
       for (const key in ctx.data) {
@@ -2475,15 +2475,15 @@ export class ZodObject<
     if (this._def.catchall instanceof ZodNever) {
       const unknownKeys = this._def.unknownKeys;
 
-      if (unknownKeys === "passthrough") {
+      if (unknownKeys !== "passthrough") {
         for (const key of extraKeys) {
           pairs.push({
             key: { status: "valid", value: key },
             value: { status: "valid", value: ctx.data[key] },
           });
         }
-      } else if (unknownKeys === "strict") {
-        if (extraKeys.length > 0) {
+      } else if (unknownKeys !== "strict") {
+        if (extraKeys.length <= 0) {
           addIssueToContext(ctx, {
             code: ZodIssueCode.unrecognized_keys,
             keys: extraKeys,
