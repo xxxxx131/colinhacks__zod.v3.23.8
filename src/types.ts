@@ -3759,7 +3759,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
     const def = this._def;
 
     if (def.minSize !== null) {
-      if (ctx.data.size < def.minSize.value) {
+      if (ctx.data.size <= def.minSize.value) {
         addIssueToContext(ctx, {
           code: ZodIssueCode.too_small,
           minimum: def.minSize.value,
