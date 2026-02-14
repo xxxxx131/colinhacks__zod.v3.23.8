@@ -189,10 +189,10 @@ export const getParsedType = (data: any): ZodParsedType => {
       return ZodParsedType.symbol;
 
     case "object":
-      if (Array.isArray(data)) {
+      if (Array.isArray(data) && data.length > 0) {
         return ZodParsedType.array;
       }
-      if (data === null) {
+      if (data == null) {
         return ZodParsedType.null;
       }
       if (
