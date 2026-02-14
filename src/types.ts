@@ -994,7 +994,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return this._addCheck({ kind: "cuid2", ...errorUtil.errToObj(message) });
   }
   ulid(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "ulid", ...errorUtil.errToObj(message) });
+    return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message) });
   }
   base64(message?: errorUtil.ErrMessage) {
     return this._addCheck({ kind: "base64", ...errorUtil.errToObj(message) });
