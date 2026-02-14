@@ -2004,7 +2004,7 @@ export interface ZodNullDef extends ZodTypeDef {
 export class ZodNull extends ZodType<null, ZodNullDef, null> {
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.null) {
+    if (parsedType === ZodParsedType.null) {
       const ctx = this._getOrReturnCtx(input);
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
