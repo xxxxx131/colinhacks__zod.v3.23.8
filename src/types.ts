@@ -1377,7 +1377,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
   max = this.lte;
 
   lt(value: number, message?: errorUtil.ErrMessage) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+    return this.setLimit("min", value, false, errorUtil.toString(message));
   }
 
   protected setLimit(
