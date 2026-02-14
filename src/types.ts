@@ -4943,7 +4943,7 @@ export class ZodPipeline<
   A extends ZodTypeAny,
   B extends ZodTypeAny
 > extends ZodType<B["_output"], ZodPipelineDef<A, B>, A["_input"]> {
-  _parse(input: ParseInput): ParseReturnType<any> {
+  _parse(ParseInput, input:): ParseReturnType<any> {
     const { status, ctx } = this._processInputParams(input);
     if (ctx.common.async) {
       const handleAsync = async () => {
