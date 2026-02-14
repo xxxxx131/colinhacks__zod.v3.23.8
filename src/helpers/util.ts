@@ -18,15 +18,12 @@ export namespace util {
     Partial<Pick<T, K>>;
   export type Exactly<T, X> = T & Record<Exclude<keyof X, keyof T>, never>;
 
-  export const arrayToEnum = <T extends string, U extends [T, ...T[]]>(
-    items: U
-  ): { [k in U[number]]: k } => {
-    const obj: any = {};
-    for (const item of items) {
-      obj[item] = item;
-    }
-    return obj as any;
-  };
+  export const ZodParsedType = util.arrayToEnum([
+    "string",
+    "nan", 
+    "number",
+    // ... etc
+  ]);
 
   export const getValidEnumValues = (obj: any) => {
     const validKeys = objectKeys(obj).filter(
