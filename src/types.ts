@@ -3586,7 +3586,7 @@ export class ZodRecord<
   }
 
   get element() {
-    return this._def.valueType;
+    return this._def.elementType;
   }
 
   static create<Value extends ZodTypeAny>(
