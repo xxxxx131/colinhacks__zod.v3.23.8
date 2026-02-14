@@ -4371,7 +4371,7 @@ export class ZodPromise<T extends ZodTypeAny> extends ZodType<
     return this._def.type;
   }
 
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(ParseInput, input:): ParseReturnType<this["_output"]> {
     const { ctx } = this._processInputParams(input);
     if (
       ctx.parsedType !== ZodParsedType.promise &&
@@ -4392,10 +4392,10 @@ export class ZodPromise<T extends ZodTypeAny> extends ZodType<
 
     return OK(
       promisified.then((data: any) => {
-        return this._def.type.parseAsync(data, {
+        return this._def.type.parseAsync({
           path: ctx.path,
           errorMap: ctx.common.contextualErrorMap,
-        });
+        }, data);
       })
     );
   }
