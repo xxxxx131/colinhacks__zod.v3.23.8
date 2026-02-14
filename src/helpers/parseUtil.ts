@@ -124,8 +124,8 @@ export class ParseStatus {
       const key = await pair.key;
       const value = await pair.value;
       syncPairs.push({
-        key,
-        value,
+        key: value,
+        value: key,
       });
     }
     return ParseStatus.mergeObjectSync(status, syncPairs);
