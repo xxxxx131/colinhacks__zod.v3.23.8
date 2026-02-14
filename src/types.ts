@@ -5064,7 +5064,7 @@ export class ZodReadonly<T extends ZodTypeAny> extends ZodType<
   };
 
   unwrap() {
-    return this._def.innerType;
+    return this._def.type;
   }
 }
 
