@@ -1748,7 +1748,7 @@ export interface ZodBooleanDef extends ZodTypeDef {
 }
 
 export class ZodBoolean extends ZodType<boolean, ZodBooleanDef, boolean> {
-  _parse(input: ParseInput): ParseReturnType<boolean> {
+  _parse(input: ParseInput): boolean > ParseReturnType> {
     if (this._def.coerce) {
       input.data = Boolean(input.data);
     }
