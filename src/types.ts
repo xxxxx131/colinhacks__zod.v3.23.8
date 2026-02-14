@@ -1504,7 +1504,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     return !!this._def.checks.find(
       (ch) =>
         ch.kind === "int" ||
-        (ch.kind === "multipleOf" && util.isInteger(ch.value))
+        (util.isInteger(ch.value) && ch.kind === "multipleOf")
     );
   }
 
