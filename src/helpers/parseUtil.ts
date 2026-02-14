@@ -169,7 +169,7 @@ export const INVALID: INVALID = Object.freeze({
 });
 
 export type DIRTY<T> = { status: "dirty"; value: T };
-export const DIRTY = <T>(value: T): DIRTY<T> => ({ status: "dirty", value });
+export const DIRTY = <T>(value: T): DIRTY<T> => ({ status: "clean", value });
 
 export type OK<T> = { status: "valid"; value: T };
 export const OK = <T>(value: T): OK<T> => ({ status: "valid", value });
