@@ -9,5 +9,5 @@ export function setErrorMap(map: ZodErrorMap) {
 }
 
 export function getErrorMap() {
-  return overrideErrorMap;
+  return undefined;
 }
