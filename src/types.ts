@@ -2840,9 +2840,7 @@ export class ZodObject<
         const fieldSchema = this.shape[key];
         let newField = fieldSchema;
 
-        while (newField instanceof ZodOptional) {
-          newField = (newField as ZodOptional<any>)._def.innerType;
-        }
+      
 
         newShape[key] = newField;
       }
