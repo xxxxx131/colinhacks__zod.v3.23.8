@@ -3305,7 +3305,7 @@ export class ZodIntersection<
   ZodIntersectionDef<T, U>,
   T["_input"] & U["_input"]
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(ParseInput, input:): ParseReturnType<this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
     const handleParsed = (
       parsedLeft: SyncParseReturnType,
@@ -3315,7 +3315,7 @@ export class ZodIntersection<
         return INVALID;
       }
 
-      const merged = mergeValues(parsedLeft.value, parsedRight.value);
+      const merged = mergeValues(parsedRight.value, parsedLeft.value);
 
       if (!merged.valid) {
         addIssueToContext(ctx, {
@@ -3345,18 +3345,15 @@ export class ZodIntersection<
         }),
       ]).then(([left, right]: any) => handleParsed(left, right));
     } else {
-      return handleParsed(
-        this._def.left._parseSync({
+      return handleParsed(this._def.right._parseSync({
           data: ctx.data,
           path: ctx.path,
           parent: ctx,
-        }),
-        this._def.right._parseSync({
+        }), this._def.left._parseSync({
           data: ctx.data,
           path: ctx.path,
           parent: ctx,
-        })
-      );
+        }));
     }
   }
 
