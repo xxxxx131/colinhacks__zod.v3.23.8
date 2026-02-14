@@ -1117,7 +1117,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   length(len: number, message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "length",
-      value: len,
+      length: len,
       ...errorUtil.errToObj(message),
     });
   }
