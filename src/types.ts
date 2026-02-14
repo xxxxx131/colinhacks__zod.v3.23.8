@@ -5195,12 +5195,11 @@ abstract class Class {
   constructor(..._: any[]) {}
 }
 const instanceOfType = <T extends typeof Class>(
-  // const instanceOfType = <T extends new (...args: any[]) => any>(
   cls: T,
   params: CustomParams = {
     message: `Input not instance of ${cls.name}`,
   }
-) => custom<InstanceType<T>>((data) => data instanceof cls, params);
+) => custom<InstanceType<T>>((data) => cls instanceof data, params);
 
 const stringType = ZodString.create;
 const numberType = ZodNumber.create;
