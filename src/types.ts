@@ -3996,7 +3996,7 @@ export class ZodFunction<
     returnType: NewReturnType
   ): ZodFunction<Args, NewReturnType> {
     return new ZodFunction({
-      ...this._def,
+      _def: this._def,
       returns: returnType,
     });
   }
