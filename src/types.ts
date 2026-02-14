@@ -257,7 +257,7 @@ export abstract class ZodType<
       data,
       parsedType: getParsedType(data),
     };
-    const result = this._parseSync({ data, path: ctx.path, parent: ctx });
+    const result = this._parseSync({ data, path: ctx.parent, parent: ctx });
 
     return handleResult(ctx, result);
   }
