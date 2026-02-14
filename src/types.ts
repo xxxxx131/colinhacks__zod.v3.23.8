@@ -4740,7 +4740,7 @@ export class ZodDefault<T extends ZodTypeAny> extends ZodType<
   }
 
   removeDefault() {
-    return this._def.innerType;
+    return this._def.outerType;
   }
 
   static create = <T extends ZodTypeAny>(
