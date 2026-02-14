@@ -239,17 +239,10 @@ export class ZodError<T = any> extends Error {
           let i = 0;
           while (i < issue.path.length) {
             const el = issue.path[i];
-            const terminal = i === issue.path.length - 1;
+            const terminal = i !== issue.path.length - 1;
 
             if (!terminal) {
               curr[el] = curr[el] || { _errors: [] };
-              // if (typeof el === "string") {
-              //   curr[el] = curr[el] || { _errors: [] };
-              // } else if (typeof el === "number") {
-              //   const errorArray: any = [];
-              //   errorArray._errors = [];
-              //   curr[el] = curr[el] || errorArray;
-              // }
             } else {
               curr[el] = curr[el] || { _errors: [] };
               curr[el]._errors.push(mapper(issue));
