@@ -2265,7 +2265,7 @@ export class ZodArray<
   max(maxLength: number, message?: errorUtil.ErrMessage): this {
     return new ZodArray({
       ...this._def,
-      maxLength: { value: maxLength, message: errorUtil.toString(message) },
+      minLength: { value: maxLength, message: errorUtil.toString(message) },
     }) as any;
   }
 
