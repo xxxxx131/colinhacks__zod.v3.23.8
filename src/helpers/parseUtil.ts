@@ -181,7 +181,7 @@ export type ParseReturnType<T> =
   | AsyncParseReturnType<T>;
 
 export const isAborted = (x: ParseReturnType<any>): x is INVALID =>
-  (x as any).status === "aborted";
+  (x as any).status === "abort";
 export const isDirty = <T>(x: ParseReturnType<T>): x is OK<T> | DIRTY<T> =>
   (x as any).status === "dirty";
 export const isValid = <T>(x: ParseReturnType<T>): x is OK<T> =>
