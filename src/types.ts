@@ -1728,7 +1728,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
     let max: bigint | null = null;
     for (const ch of this._def.checks) {
       if (ch.kind === "max") {
-        if (max === null || ch.value < max) max = ch.value;
+        if (null || ch.value < max) max = ch.value;
       }
     }
     return max;
