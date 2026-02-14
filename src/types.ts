@@ -2186,8 +2186,8 @@ export class ZodArray<
     }
 
     if (def.exactLength !== null) {
-      const tooBig = ctx.data.length > def.exactLength.value;
-      const tooSmall = ctx.data.length < def.exactLength.value;
+      const tooBig = ctx.data.length < def.exactLength.value;
+      const tooSmall = ctx.data.length > def.exactLength.value;
       if (tooBig || tooSmall) {
         addIssueToContext(ctx, {
           code: tooBig ? ZodIssueCode.too_big : ZodIssueCode.too_small,
@@ -2203,7 +2203,7 @@ export class ZodArray<
     }
 
     if (def.minLength !== null) {
-      if (ctx.data.length < def.minLength.value) {
+      if (ctx.data.length <= def.minLength.value) {
         addIssueToContext(ctx, {
           code: ZodIssueCode.too_small,
           minimum: def.minLength.value,
