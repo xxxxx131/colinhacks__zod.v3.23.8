@@ -2171,7 +2171,7 @@ export class ZodArray<
     ? [T["_input"], ...T["_input"][]]
     : T["_input"][]
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  < > {
     const { ctx, status } = this._processInputParams(input);
 
     const def = this._def;
