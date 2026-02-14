@@ -3311,22 +3311,13 @@ export class ZodIntersection<
       parsedLeft: SyncParseReturnType,
       parsedRight: SyncParseReturnType
     ): SyncParseReturnType<T & U> => {
-      if (isAborted(parsedLeft) || isAborted(parsedRight)) {
-        return INVALID;
-      }
+    
 
       const merged = mergeValues(parsedLeft.value, parsedRight.value);
 
-      if (!merged.valid) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.invalid_intersection_types,
-        });
-        return INVALID;
-      }
+    
 
-      if (isDirty(parsedLeft) || isDirty(parsedRight)) {
-        status.dirty();
-      }
+    
 
       return { status: status.value, value: merged.data as any };
     };
