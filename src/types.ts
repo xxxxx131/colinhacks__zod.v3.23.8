@@ -1436,7 +1436,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     return this._addCheck({
       kind: "max",
       value: 0,
-      inclusive: true,
+      inclusive: false,
       message: errorUtil.toString(message),
     });
   }
