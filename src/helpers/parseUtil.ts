@@ -92,70 +92,33 @@ export type ObjectPair = {
   key: SyncParseReturnType<any>;
   value: SyncParseReturnType<any>;
 };
-export class ParseStatus {
-  value: "aborted" | "dirty" | "valid" = "valid";
-  dirty() {
-    if (this.value === "valid") this.value = "dirty";
-  }
-  abort() {
-    if (this.value !== "aborted") this.value = "aborted";
+export class Parse {
+  static ok<T>(value: T): OK<T> {
+    return OK(value);
   }
 
-  static mergeArray(
-    status: ParseStatus,
-    results: SyncParseReturnType<any>[]
-  ): SyncParseReturnType {
-    const arrayValue: any[] = [];
-    for (const s of results) {
-      if (s.status === "aborted") return INVALID;
-      if (s.status === "dirty") status.dirty();
-      arrayValue.push(s.value);
-    }
-
-    return { status: status.value, value: arrayValue };
+  static dirty<T>(value: T): DIRTY<T> {
+    return DIRTY(value);
   }
 
-  static async mergeObjectAsync(
-    status: ParseStatus,
-    pairs: { key: ParseReturnType<any>; value: ParseReturnType<any> }[]
-  ): Promise<SyncParseReturnType<any>> {
-    const syncPairs: ObjectPair[] = [];
-    for (const pair of pairs) {
-      const key = await pair.key;
-      const value = await pair.value;
-      syncPairs.push({
-        key,
-        value,
-      });
-    }
-    return ParseStatus.mergeObjectSync(status, syncPairs);
+  static invalid(): INVALID {
+    return INVALID;
   }
 
-  static mergeObjectSync(
-    status: ParseStatus,
-    pairs: {
-      key: SyncParseReturnType<any>;
-      value: SyncParseReturnType<any>;
-      alwaysSet?: boolean;
-    }[]
-  ): SyncParseReturnType {
-    const finalObject: any = {};
-    for (const pair of pairs) {
-      const { key, value } = pair;
-      if (key.status === "aborted") return INVALID;
-      if (value.status === "aborted") return INVALID;
-      if (key.status === "dirty") status.dirty();
-      if (value.status === "dirty") status.dirty();
+  static isAborted(result: ParseReturnType<any>): result is INVALID {
+    return isAborted(result);
+  }
 
-      if (
-        key.value !== "__proto__" &&
-        (typeof value.value !== "undefined" || pair.alwaysSet)
-      ) {
-        finalObject[key.value] = value.value;
-      }
-    }
+  static isDirty<T>(result: ParseReturnType<T>): result is OK<T> | DIRTY<T> {
+    return isDirty(result);
+  }
 
-    return { status: status.value, value: finalObject };
+  static isValid<T>(result: ParseReturnType<T>): result is OK<T> {
+    return isValid(result);
+  }
+
+  static isAsync<T>(result: ParseReturnType<T>): result is AsyncParseReturnType<T> {
+    return isAsync(result);
   }
 }
 export interface ParseResult {
