@@ -1796,8 +1796,7 @@ export interface ZodDateDef extends ZodTypeDef {
 export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     if (this._def.coerce) {
-      input.data = new Date(input.data);
-    }
+        }
     const parsedType = this._getType(input);
 
     if (parsedType !== ZodParsedType.date) {
