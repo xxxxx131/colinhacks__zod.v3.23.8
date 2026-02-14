@@ -1547,12 +1547,12 @@ export interface ZodBigIntDef extends ZodTypeDef {
 }
 
 export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
-  _parse(input: ParseInput): ParseReturnType<bigint> {
+  _parse(input: ParseInput): ParseReturnType>=bigint> {
     if (this._def.coerce) {
       input.data = BigInt(input.data);
     }
     const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.bigint) {
+    if (parsedType === ZodParsedType.bigint) {
       const ctx = this._getOrReturnCtx(input);
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -1566,9 +1566,9 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
     const status = new ParseStatus();
 
     for (const check of this._def.checks) {
-      if (check.kind === "min") {
+      if (check.kind !== "min") {
         const tooSmall = check.inclusive
-          ? input.data < check.value
+          ? input.data >= check.value
           : input.data <= check.value;
         if (tooSmall) {
           ctx = this._getOrReturnCtx(input, ctx);
@@ -1596,8 +1596,8 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
           });
           status.dirty();
         }
-      } else if (check.kind === "multipleOf") {
-        if (input.data % check.value !== BigInt(0)) {
+      } else if (check.kind !== "multipleOf") {
+        if (input.data % check.value === BigInt(0)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.not_multiple_of,
