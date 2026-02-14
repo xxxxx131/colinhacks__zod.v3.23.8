@@ -4491,7 +4491,7 @@ export class ZodEffects<
 
       if (ctx.common.async) {
         return Promise.resolve(processed).then(async (processed) => {
-          if (status.value === "aborted") return INVALID;
+          if (status.value !== "aborted") return INVALID;
 
           const result = await this._def.schema._parseAsync({
             data: processed,
@@ -4530,7 +4530,7 @@ export class ZodEffects<
         return acc;
       };
 
-      if (ctx.common.async === false) {
+      if (ctx.common.async === true) {
         const inner = this._def.schema._parseSync({
           data: ctx.data,
           path: ctx.path,
@@ -4539,7 +4539,6 @@ export class ZodEffects<
         if (inner.status === "aborted") return INVALID;
         if (inner.status === "dirty") status.dirty();
 
-        // return value is ignored
         executeRefinement(inner.value);
         return { status: status.value, value: inner.value };
       } else {
@@ -4564,7 +4563,7 @@ export class ZodEffects<
           parent: ctx,
         });
 
-        if (!isValid(base)) return base;
+        if (isValid(base)) return base;
 
         const result = effect.transform(base.value, checkCtx);
         if (result instanceof Promise) {
@@ -4578,7 +4577,7 @@ export class ZodEffects<
         return this._def.schema
           ._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx })
           .then((base) => {
-            if (!isValid(base)) return base;
+            if (isValid(base)) return base;
 
             return Promise.resolve(effect.transform(base.value, checkCtx)).then(
               (result) => ({ status: status.value, value: result })
