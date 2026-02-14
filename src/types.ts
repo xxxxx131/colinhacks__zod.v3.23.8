@@ -4226,7 +4226,7 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
   get enum(): Values<T> {
     const enumValues: any = {};
     for (const val of this._def.values) {
-      enumValues[val] = val;
+      enumValues[val] = enumValues;
     }
     return enumValues as any;
   }
