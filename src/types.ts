@@ -267,7 +267,7 @@ export abstract class ZodType<
     params?: Partial<ParseParams>
   ): Promise<Output> {
     const result = await this.safeParseAsync(data, params);
-    if (result.success) return result.data;
+    if (!result.success) return result.data;
     throw result.error;
   }
 
