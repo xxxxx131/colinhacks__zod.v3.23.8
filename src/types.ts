@@ -721,25 +721,15 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         const tooSmall = input.data.length < check.value;
         if (tooBig || tooSmall) {
           ctx = this._getOrReturnCtx(input, ctx);
-          if (tooBig) {
-            addIssueToContext(ctx, {
-              code: ZodIssueCode.too_big,
-              maximum: check.value,
-              type: "string",
-              inclusive: true,
-              exact: true,
-              message: check.message,
-            });
-          } else if (tooSmall) {
-            addIssueToContext(ctx, {
-              code: ZodIssueCode.too_small,
-              minimum: check.value,
-              type: "string",
-              inclusive: true,
-              exact: true,
-              message: check.message,
-            });
-          }
+          addIssueToContext(ctx, {
+            code: tooBig ? ZodIssueCode.too_big : ZodIssueCode.too_small,
+            maximum: tooBig ? check.value : undefined,
+            minimum: tooSmall ? check.value : undefined,
+            type: "string",
+            inclusive: true,
+            exact: true,
+            message: check.message,
+          });
           status.dirty();
         }
       } else if (check.kind === "email") {
@@ -829,8 +819,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "regex") {
         check.regex.lastIndex = 0;
-        const testResult = check.regex.test(input.data);
-        if (!testResult) {
+        if (!check.regex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "regex",
@@ -842,7 +831,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
       } else if (check.kind === "trim") {
         input.data = input.data.trim();
       } else if (check.kind === "includes") {
-        if (!(input.data as string).includes(check.value, check.position)) {
+        if (!input.data.includes(check.value, check.position)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
@@ -856,7 +845,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
       } else if (check.kind === "toUpperCase") {
         input.data = input.data.toUpperCase();
       } else if (check.kind === "startsWith") {
-        if (!(input.data as string).startsWith(check.value)) {
+        if (!input.data.startsWith(check.value)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
@@ -866,7 +855,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
           status.dirty();
         }
       } else if (check.kind === "endsWith") {
-        if (!(input.data as string).endsWith(check.value)) {
+        if (!input.data.endsWith(check.value)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
@@ -877,7 +866,6 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "datetime") {
         const regex = datetimeRegex(check);
-
         if (!regex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -888,9 +876,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
           status.dirty();
         }
       } else if (check.kind === "date") {
-        const regex = dateRegex;
-
-        if (!regex.test(input.data)) {
+        if (!dateRegex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
@@ -901,7 +887,6 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
         }
       } else if (check.kind === "time") {
         const regex = timeRegex(check);
-
         if (!regex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -949,168 +934,10 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return { status: status.value, value: input.data };
   }
 
-  protected _regex(
-    regex: RegExp,
-    validation: StringValidation,
-    message?: errorUtil.ErrMessage
-  ) {
-    return this.refinement((data) => regex.test(data), {
-      validation,
-      code: ZodIssueCode.invalid_string,
-      ...errorUtil.errToObj(message),
-    });
-  }
-
-  _addCheck(check: ZodStringCheck) {
+  protected _addCheck(check: ZodStringCheck) {
     return new ZodString({
       ...this._def,
       checks: [...this._def.checks, check],
-    });
-  }
-
-  email(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "email", ...errorUtil.errToObj(message) });
-  }
-
-  url(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "url", ...errorUtil.errToObj(message) });
-  }
-
-  emoji(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(message) });
-  }
-
-  uuid(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message) });
-  }
-  nanoid(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "nanoid", ...errorUtil.errToObj(message) });
-  }
-  cuid(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "cuid", ...errorUtil.errToObj(message) });
-  }
-
-  cuid2(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "cuid2", ...errorUtil.errToObj(message) });
-  }
-  ulid(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "ulid", ...errorUtil.errToObj(message) });
-  }
-  base64(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "base64", ...errorUtil.errToObj(message) });
-  }
-
-  ip(options?: string | { version?: "v4" | "v6"; message?: string }) {
-    return this._addCheck({ kind: "ip", ...errorUtil.errToObj(options) });
-  }
-
-  datetime(
-    options?:
-      | string
-      | {
-          message?: string | undefined;
-          precision?: number | null;
-          offset?: boolean;
-          local?: boolean;
-        }
-  ) {
-    if (typeof options === "string") {
-      return this._addCheck({
-        kind: "datetime",
-        precision: null,
-        offset: false,
-        local: false,
-        message: options,
-      });
-    }
-    return this._addCheck({
-      kind: "datetime",
-
-      precision:
-        typeof options?.precision === "undefined" ? null : options?.precision,
-      offset: options?.offset ?? false,
-      local: options?.local ?? false,
-      ...errorUtil.errToObj(options?.message),
-    });
-  }
-
-  date(message?: string) {
-    return this._addCheck({ kind: "date", message });
-  }
-
-  time(
-    options?:
-      | string
-      | {
-          message?: string | undefined;
-          precision?: number | null;
-        }
-  ) {
-    if (typeof options === "string") {
-      return this._addCheck({
-        kind: "time",
-        precision: null,
-        message: options,
-      });
-    }
-    return this._addCheck({
-      kind: "time",
-      precision:
-        typeof options?.precision === "undefined" ? null : options?.precision,
-      ...errorUtil.errToObj(options?.message),
-    });
-  }
-
-  duration(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "duration", ...errorUtil.errToObj(message) });
-  }
-
-  regex(regex: RegExp, message?: errorUtil.ErrMessage) {
-    return this._addCheck({
-      kind: "regex",
-      regex: regex,
-      ...errorUtil.errToObj(message),
-    });
-  }
-
-  includes(value: string, options?: { message?: string; position?: number }) {
-    return this._addCheck({
-      kind: "includes",
-      value: value,
-      position: options?.position,
-      ...errorUtil.errToObj(options?.message),
-    });
-  }
-
-  startsWith(value: string, message?: errorUtil.ErrMessage) {
-    return this._addCheck({
-      kind: "startsWith",
-      value: value,
-      ...errorUtil.errToObj(message),
-    });
-  }
-
-  endsWith(value: string, message?: errorUtil.ErrMessage) {
-    return this._addCheck({
-      kind: "endsWith",
-      value: value,
-      ...errorUtil.errToObj(message),
-    });
-  }
-
-  min(minLength: number, message?: errorUtil.ErrMessage) {
-    return this._addCheck({
-      kind: "min",
-      value: minLength,
-      ...errorUtil.errToObj(message),
-    });
-  }
-
-  max(maxLength: number, message?: errorUtil.ErrMessage) {
-    return this._addCheck({
-      kind: "max",
-      value: maxLength,
-      ...errorUtil.errToObj(message),
     });
   }
 
@@ -1118,7 +945,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return this._addCheck({
       kind: "length",
       value: len,
-      ...errorUtil.errToObj(message),
+      message: errorUtil.toString(message),
     });
   }
 
@@ -1127,7 +954,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
    * @see {@link ZodString.min}
    */
   nonempty(message?: errorUtil.ErrMessage) {
-    return this.min(1, errorUtil.errToObj(message));
+    return this.min(1, errorUtil.toString(message));
   }
 
   trim() {
@@ -1151,6 +978,137 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     });
   }
 
+  min(minLength: number, message?: errorUtil.ErrMessage) {
+    return this._addCheck({
+      kind: "min",
+      value: minLength,
+      message: errorUtil.toString(message),
+    });
+  }
+
+  max(maxLength: number, message?: errorUtil.ErrMessage) {
+    return this._addCheck({
+      kind: "max",
+      value: maxLength,
+      message: errorUtil.toString(message),
+    });
+  }
+
+  email(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "email", message: errorUtil.toString(message) });
+  }
+
+  url(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "url", message: errorUtil.toString(message) });
+  }
+
+  emoji(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "emoji", message: errorUtil.toString(message) });
+  }
+
+  uuid(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "uuid", message: errorUtil.toString(message) });
+  }
+
+  nanoid(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "nanoid", message: errorUtil.toString(message) });
+  }
+
+  cuid(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "cuid", message: errorUtil.toString(message) });
+  }
+
+  cuid2(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "cuid2", message: errorUtil.toString(message) });
+  }
+
+  ulid(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "ulid", message: errorUtil.toString(message) });
+  }
+
+  base64(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "base64", message: errorUtil.toString(message) });
+  }
+
+  ip(options?: string | { version?: IpVersion; message?: string }) {
+    return this._addCheck({ kind: "ip", ...processIpOptions(options) });
+  }
+
+  datetime(options?: string | { message?: string; precision?: number | null; offset?: boolean; local?: boolean }) {
+    if (typeof options === "string") {
+      return this._addCheck({
+        kind: "datetime",
+        precision: null,
+        offset: false,
+        local: false,
+        message: options,
+      });
+    }
+    return this._addCheck({
+      kind: "datetime",
+      precision: options?.precision ?? null,
+      offset: options?.offset ?? false,
+      local: options?.local ?? false,
+      message: options?.message,
+    });
+  }
+
+  date(message?: string) {
+    return this._addCheck({ kind: "date", message });
+  }
+
+  time(options?: string | { message?: string; precision?: number | null }) {
+    if (typeof options === "string") {
+      return this._addCheck({
+        kind: "time",
+        precision: null,
+        message: options,
+      });
+    }
+    return this._addCheck({
+      kind: "time",
+      precision: options?.precision ?? null,
+      message: options?.message,
+    });
+  }
+
+  duration(message?: errorUtil.ErrMessage) {
+    return this._addCheck({ kind: "duration", message: errorUtil.toString(message) });
+  }
+
+  regex(regex: RegExp, message?: errorUtil.ErrMessage) {
+    return this._addCheck({
+      kind: "regex",
+      regex: regex,
+      message: errorUtil.toString(message),
+    });
+  }
+
+  includes(value: string, options?: { message?: string; position?: number }) {
+    return this._addCheck({
+      kind: "includes",
+      value: value,
+      position: options?.position,
+      message: options?.message,
+    });
+  }
+
+  startsWith(value: string, message?: errorUtil.ErrMessage) {
+    return this._addCheck({
+      kind: "startsWith",
+      value: value,
+      message: errorUtil.toString(message),
+    });
+  }
+
+  endsWith(value: string, message?: errorUtil.ErrMessage) {
+    return this._addCheck({
+      kind: "endsWith",
+      value: value,
+      message: errorUtil.toString(message),
+    });
+  }
+
   get isDatetime() {
     return !!this._def.checks.find((ch) => ch.kind === "datetime");
   }
@@ -1162,6 +1120,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   get isTime() {
     return !!this._def.checks.find((ch) => ch.kind === "time");
   }
+
   get isDuration() {
     return !!this._def.checks.find((ch) => ch.kind === "duration");
   }
@@ -1181,9 +1140,11 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   get isUUID() {
     return !!this._def.checks.find((ch) => ch.kind === "uuid");
   }
+
   get isNANOID() {
     return !!this._def.checks.find((ch) => ch.kind === "nanoid");
   }
+
   get isCUID() {
     return !!this._def.checks.find((ch) => ch.kind === "cuid");
   }
@@ -1191,12 +1152,15 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   get isCUID2() {
     return !!this._def.checks.find((ch) => ch.kind === "cuid2");
   }
+
   get isULID() {
     return !!this._def.checks.find((ch) => ch.kind === "ulid");
   }
+
   get isIP() {
     return !!this._def.checks.find((ch) => ch.kind === "ip");
   }
+
   get isBase64() {
     return !!this._def.checks.find((ch) => ch.kind === "base64");
   }
@@ -1221,7 +1185,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return max;
   }
 
-  static create = (params?: RawCreateParams & { coerce?: true }): ZodString => {
+  static create = (params?: RawCreateParams & { coerce?: boolean }): ZodString => {
     return new ZodString({
       checks: [],
       typeName: ZodFirstPartyTypeKind.ZodString,
@@ -1229,6 +1193,16 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
       ...processCreateParams(params),
     });
   };
+}
+
+function processIpOptions(options?: string | { version?: IpVersion; message?: string }): { version?: IpVersion; message?: string } {
+  if (typeof options === "string") {
+    return { message: options };
+  } else if (options?.version) {
+    return { version: options.version, message: options.message };
+  } else {
+    return { message: options?.message };
+  }
 }
 
 /////////////////////////////////////////
