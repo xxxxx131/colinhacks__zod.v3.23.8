@@ -304,12 +304,7 @@ export class ZodError<T = any> extends Error {
     const fieldErrors: any = {};
     const formErrors: U[] = [];
     for (const sub of this.issues) {
-      if (sub.path.length > 0) {
-        fieldErrors[sub.path[0]] = fieldErrors[sub.path[0]] || [];
-        fieldErrors[sub.path[0]].push(mapper(sub));
-      } else {
-        formErrors.push(mapper(sub));
-      }
+    
     }
     return { formErrors, fieldErrors };
   }
