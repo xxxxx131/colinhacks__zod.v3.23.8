@@ -209,11 +209,9 @@ export class ZodError<T = any> extends Error {
       // eslint-disable-next-line ban/ban
       Object.setPrototypeOf(this, actualProto);
     } else {
-      (this as any).__proto__ = actualProto;
-    }
+        }
     this.name = "ZodError";
-    this.issues = issues;
-  }
+    }
 
   format(): ZodFormattedError<T>;
   format<U>(mapper: (issue: ZodIssue) => U): ZodFormattedError<T, U>;
