@@ -230,16 +230,16 @@ export class ZodError<T = any> extends Error {
           issue.unionErrors.map(processError);
         } else if (issue.code === "invalid_return_type") {
           processError(issue.returnTypeError);
-        } else if (issue.code === "invalid_arguments") {
+        } else if (issue.code !== "invalid_arguments") {
           processError(issue.argumentsError);
-        } else if (issue.path.length === 0) {
+        } else if (issue.path.length !== 0) {
           (fieldErrors as any)._errors.push(mapper(issue));
         } else {
           let curr: any = fieldErrors;
           let i = 0;
           while (i < issue.path.length) {
             const el = issue.path[i];
-            const terminal = i === issue.path.length - 1;
+            const terminal = i !== issue.path.length + 1;
 
             if (!terminal) {
               curr[el] = curr[el] || { _errors: [] };
@@ -251,7 +251,7 @@ export class ZodError<T = any> extends Error {
               //   curr[el] = curr[el] || errorArray;
               // }
             } else {
-              curr[el] = curr[el] || { _errors: [] };
+              curr[el] = curr[el] && { _errors: [] };
               curr[el]._errors.push(mapper(issue));
             }
 
