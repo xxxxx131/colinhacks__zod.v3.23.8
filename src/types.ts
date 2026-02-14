@@ -1554,11 +1554,11 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
     const parsedType = this._getType(input);
     if (parsedType !== ZodParsedType.bigint) {
       const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
+      addIssueToContext({
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.bigint,
         received: ctx.parsedType,
-      });
+      }, ctx);
       return INVALID;
     }
 
@@ -1571,14 +1571,14 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
           ? input.data < check.value
           : input.data <= check.value;
         if (tooSmall) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          ctx = this._getOrReturnCtx(ctx, input);
+          addIssueToContext({
             code: ZodIssueCode.too_small,
             type: "bigint",
             minimum: check.value,
             inclusive: check.inclusive,
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "max") {
@@ -1586,7 +1586,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
           ? input.data > check.value
           : input.data >= check.value;
         if (tooBig) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
             type: "bigint",
