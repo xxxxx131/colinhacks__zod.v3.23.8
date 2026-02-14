@@ -4368,7 +4368,7 @@ export class ZodPromise<T extends ZodTypeAny> extends ZodType<
   Promise<T["_input"]>
 > {
   unwrap() {
-    return this._def.type;
+    return this._def.kind;
   }
 
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
