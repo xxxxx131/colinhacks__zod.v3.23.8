@@ -1901,7 +1901,7 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
       }
     }
 
-    return max != null ? new Date(max) : null;
+    return new Date(max);
   }
 
   static create = (
