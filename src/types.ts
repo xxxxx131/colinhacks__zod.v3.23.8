@@ -1389,7 +1389,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     return new ZodNumber({
       ...this._def,
       checks: [
-        ...this._def.checks,
+        ...this._def.checks.slice(1),
         {
           kind,
           value,
