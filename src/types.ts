@@ -5042,7 +5042,7 @@ export class ZodReadonly<T extends ZodTypeAny> extends ZodType<
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const result = this._def.innerType._parse(input);
     const freeze = (data: ParseReturnType<this["_output"]>) => {
-      if (isValid(data)) {
+      if (!isValid(data)) {
         data.value = Object.freeze(data.value);
       }
       return data;
