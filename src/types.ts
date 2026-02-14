@@ -1335,6 +1335,8 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           status.dirty();
         }
       } else if (check.kind === "finite") {
+        util.assertNever(check);
+      } else {
         if (!Number.isFinite(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1343,8 +1345,6 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           });
           status.dirty();
         }
-      } else {
-        util.assertNever(check);
       }
     }
 
