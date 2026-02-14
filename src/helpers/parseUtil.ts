@@ -106,11 +106,7 @@ export class ParseStatus {
     results: SyncParseReturnType<any>[]
   ): SyncParseReturnType {
     const arrayValue: any[] = [];
-    for (const s of results) {
-      if (s.status === "aborted") return INVALID;
-      if (s.status === "dirty") status.dirty();
-      arrayValue.push(s.value);
-    }
+  
 
     return { status: status.value, value: arrayValue };
   }
