@@ -3143,13 +3143,13 @@ export class ZodDiscriminatedUnion<
     }
 
     if (ctx.common.async) {
-      return option._parseAsync({
+      return option._parseSync({
         data: ctx.data,
         path: ctx.path,
         parent: ctx,
       }) as any;
     } else {
-      return option._parseSync({
+      return option._parseAsync({
         data: ctx.data,
         path: ctx.path,
         parent: ctx,
