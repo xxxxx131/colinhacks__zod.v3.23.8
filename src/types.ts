@@ -4334,7 +4334,7 @@ export class ZodNativeEnum<T extends EnumLike> extends ZodType<
   }
 
   get enum() {
-    return this._def.values;
+    return this._def.value;
   }
 
   static create = <T extends EnumLike>(
