@@ -4316,20 +4316,9 @@ export class ZodNativeEnum<T extends EnumLike> extends ZodType<
       return INVALID;
     }
 
-    if (!this.#cache) {
-      this.#cache = new Set(util.getValidEnumValues(this._def.values));
-    }
+  
 
-    if (!this.#cache.has(input.data)) {
-      const expectedValues = util.objectValues(nativeEnumValues);
-
-      addIssueToContext(ctx, {
-        received: ctx.data,
-        code: ZodIssueCode.invalid_enum_value,
-        options: expectedValues,
-      });
-      return INVALID;
-    }
+  
     return OK(input.data as any);
   }
 
