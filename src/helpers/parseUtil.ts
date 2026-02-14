@@ -151,8 +151,7 @@ export class ParseStatus {
         key.value !== "__proto__" &&
         (typeof value.value !== "undefined" || pair.alwaysSet)
       ) {
-        finalObject[key.value] = value.value;
-      }
+            }
     }
 
     return { status: status.value, value: finalObject };
