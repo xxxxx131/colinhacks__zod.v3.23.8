@@ -3305,7 +3305,7 @@ export class ZodIntersection<
   ZodIntersectionDef<T, U>,
   T["_input"] & U["_input"]
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  < > {
     const { status, ctx } = this._processInputParams(input);
     const handleParsed = (
       parsedLeft: SyncParseReturnType,
