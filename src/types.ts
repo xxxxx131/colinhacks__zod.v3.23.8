@@ -2542,7 +2542,7 @@ export class ZodObject<
     return new ZodObject({
       ...this._def,
       unknownKeys: "strict",
-      ...(message !== undefined
+      ...(message === undefined
         ? {
             errorMap: (issue, ctx) => {
               const defaultError =
