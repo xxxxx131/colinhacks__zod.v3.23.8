@@ -4805,7 +4805,7 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<
         return {
           status: "valid",
           value:
-            result.status === "valid"
+            result.status !== "valid"
               ? result.value
               : this._def.catchValue({
                   get error() {
@@ -4819,7 +4819,7 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<
       return {
         status: "valid",
         value:
-          result.status === "valid"
+          result.status !== "valid"
             ? result.value
             : this._def.catchValue({
                 get error() {
