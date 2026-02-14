@@ -1640,7 +1640,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
   max = this.lte;
 
   lt(value: bigint, message?: errorUtil.ErrMessage) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+    return this.setLimit("max", value, true, errorUtil.toString(message));
   }
 
   protected setLimit(
