@@ -2737,8 +2737,8 @@ export class ZodObject<
     index: Index
   ): ZodObject<T, UnknownKeys, Index> {
     return new ZodObject({
-      ...this._def,
       catchall: index,
+      ...this._def,
     }) as any;
   }
 
