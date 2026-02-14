@@ -2440,6 +2440,8 @@ export class ZodObject<
     const { status, ctx } = this._processInputParams(input);
 
     const { shape, keys: shapeKeys } = this._getCached();
+    const keys = util.objectKeys(ctx.data);
+
     const extraKeys: string[] = [];
 
     if (
@@ -2448,7 +2450,7 @@ export class ZodObject<
         this._def.unknownKeys === "strip"
       )
     ) {
-      for (const key in ctx.data) {
+      for (const key of keys) {
         if (!shapeKeys.includes(key)) {
           extraKeys.push(key);
         }
@@ -2456,10 +2458,11 @@ export class ZodObject<
     }
 
     const pairs: {
-      key: ParseReturnType<any>;
+      key: { status: "valid" | "dirty"; value: any };
       value: ParseReturnType<any>;
-      alwaysSet?: boolean;
+      alwaysSet: boolean;
     }[] = [];
+
     for (const key of shapeKeys) {
       const keyValidator = shape[key];
       const value = ctx.data[key];
@@ -2480,6 +2483,7 @@ export class ZodObject<
           pairs.push({
             key: { status: "valid", value: key },
             value: { status: "valid", value: ctx.data[key] },
+            alwaysSet: true,
           });
         }
       } else if (unknownKeys === "strict") {
@@ -2491,8 +2495,9 @@ export class ZodObject<
           status.dirty();
         }
       } else if (unknownKeys === "strip") {
+        // do nothing, extra keys are ignored
       } else {
-        throw new Error(`Internal ZodObject error: invalid unknownKeys value.`);
+        util.assertNever(unknownKeys);
       }
     } else {
       // run catchall validation
@@ -2503,7 +2508,7 @@ export class ZodObject<
         pairs.push({
           key: { status: "valid", value: key },
           value: catchall._parse(
-            new ParseInputLazyPath(ctx, value, ctx.path, key) //, ctx.child(key), value, getParsedType(value)
+            new ParseInputLazyPath(ctx, value, ctx.path, key)
           ),
           alwaysSet: key in ctx.data,
         });
@@ -2511,23 +2516,7 @@ export class ZodObject<
     }
 
     if (ctx.common.async) {
-      return Promise.resolve()
-        .then(async () => {
-          const syncPairs: any[] = [];
-          for (const pair of pairs) {
-            const key = await pair.key;
-            const value = await pair.value;
-            syncPairs.push({
-              key,
-              value,
-              alwaysSet: pair.alwaysSet,
-            });
-          }
-          return syncPairs;
-        })
-        .then((syncPairs) => {
-          return ParseStatus.mergeObjectSync(status, syncPairs);
-        });
+      return ParseStatus.mergeObjectAsync(status, pairs);
     } else {
       return ParseStatus.mergeObjectSync(status, pairs as any);
     }
@@ -2546,7 +2535,7 @@ export class ZodObject<
         ? {
             errorMap: (issue, ctx) => {
               const defaultError =
-                this._def.errorMap?.(issue, ctx).message ?? ctx.defaultError;
+                this._def.errorMap?.(issue, ctx)?.message ?? ctx.defaultError;
               if (issue.code === "unrecognized_keys")
                 return {
                   message: errorUtil.errToObj(message).message ?? defaultError,
@@ -2580,26 +2569,13 @@ export class ZodObject<
    */
   nonstrict = this.passthrough;
 
-  // const AugmentFactory =
-  //   <Def extends ZodObjectDef>(def: Def) =>
-  //   <Augmentation extends ZodRawShape>(
-  //     augmentation: Augmentation
-  //   ): ZodObject<
-  //     extendShape<ReturnType<Def["shape"]>, Augmentation>,
-  //     Def["unknownKeys"],
-  //     Def["catchall"]
-  //   > => {
-  //     return new ZodObject({
-  //       ...def,
-  //       shape: () => ({
-  //         ...def.shape(),
-  //         ...augmentation,
-  //       }),
-  //     }) as any;
-  //   };
   extend<Augmentation extends ZodRawShape>(
     augmentation: Augmentation
-  ): ZodObject<objectUtil.extendShape<T, Augmentation>, UnknownKeys, Catchall> {
+  ): ZodObject<
+    objectUtil.extendShape<T, Augmentation>,
+    UnknownKeys,
+    Catchall
+  > {
     return new ZodObject({
       ...this._def,
       shape: () => ({
@@ -2608,39 +2584,7 @@ export class ZodObject<
       }),
     }) as any;
   }
-  // extend<
-  //   Augmentation extends ZodRawShape,
-  //   NewOutput extends util.flatten<{
-  //     [k in keyof Augmentation | keyof Output]: k extends keyof Augmentation
-  //       ? Augmentation[k]["_output"]
-  //       : k extends keyof Output
-  //       ? Output[k]
-  //       : never;
-  //   }>,
-  //   NewInput extends util.flatten<{
-  //     [k in keyof Augmentation | keyof Input]: k extends keyof Augmentation
-  //       ? Augmentation[k]["_input"]
-  //       : k extends keyof Input
-  //       ? Input[k]
-  //       : never;
-  //   }>
-  // >(
-  //   augmentation: Augmentation
-  // ): ZodObject<
-  //   extendShape<T, Augmentation>,
-  //   UnknownKeys,
-  //   Catchall,
-  //   NewOutput,
-  //   NewInput
-  // > {
-  //   return new ZodObject({
-  //     ...this._def,
-  //     shape: () => ({
-  //       ...this._def.shape(),
-  //       ...augmentation,
-  //     }),
-  //   }) as any;
-  // }
+
   /**
    * @deprecated Use `.extend` instead
    *  */
@@ -2661,14 +2605,13 @@ export class ZodObject<
     const merged: any = new ZodObject({
       unknownKeys: merging._def.unknownKeys,
       catchall: merging._def.catchall,
-      shape: () => ({
-        ...this._def.shape(),
-        ...merging._def.shape(),
-      }),
+      shape: () =>
+        objectUtil.mergeShapes(this._def.shape(), merging._def.shape()),
       typeName: ZodFirstPartyTypeKind.ZodObject,
     }) as any;
     return merged;
   }
+
   // merge<
   //   Incoming extends AnyZodObject,
   //   Augmentation extends Incoming["shape"],
@@ -2711,27 +2654,24 @@ export class ZodObject<
   ): ZodObject<T & { [k in Key]: Schema }, UnknownKeys, Catchall> {
     return this.augment({ [key]: schema }) as any;
   }
-  // merge<Incoming extends AnyZodObject>(
-  //   merging: Incoming
-  // ): //ZodObject<T & Incoming["_shape"], UnknownKeys, Catchall> = (merging) => {
-  // ZodObject<
-  //   extendShape<T, ReturnType<Incoming["_def"]["shape"]>>,
-  //   Incoming["_def"]["unknownKeys"],
-  //   Incoming["_def"]["catchall"]
-  // > {
-  //   // const mergedShape = objectUtil.mergeShapes(
-  //   //   this._def.shape(),
-  //   //   merging._def.shape()
-  //   // );
-  //   const merged: any = new ZodObject({
-  //     unknownKeys: merging._def.unknownKeys,
-  //     catchall: merging._def.catchall,
-  //     shape: () =>
-  //       objectUtil.mergeShapes(this._def.shape(), merging._def.shape()),
-  //     typeName: ZodFirstPartyTypeKind.ZodObject,
-  //   }) as any;
-  //   return merged;
-  // }
+
+  // const AugmentFactory =
+  //   <Def extends ZodObjectDef>(def: Def) =>
+  //   <Augmentation extends ZodRawShape>(
+  //     augmentation: Augmentation
+  //   ): ZodObject<
+  //     extendShape<ReturnType<Def["shape"]>, Augmentation>,
+  //     Def["unknownKeys"],
+  //     Def["catchall"]
+  //   > => {
+  //     return new ZodObject({
+  //       ...def,
+  //       shape: () => ({
+  //         ...def.shape(),
+  //         ...augmentation,
+  //       }),
+  //     }) as any;
+  //   };
 
   catchall<Index extends ZodTypeAny>(
     index: Index
@@ -2742,34 +2682,38 @@ export class ZodObject<
     }) as any;
   }
 
-  pick<Mask extends util.Exactly<{ [k in keyof T]?: true }, Mask>>(
-    mask: Mask
-  ): ZodObject<Pick<T, Extract<keyof T, keyof Mask>>, UnknownKeys, Catchall> {
+  pick<Mask extends util.noUndefined<keyof T>>(
+    mask: Record<Mask, true>
+  ): ZodObject<Pick<T, Mask>, UnknownKeys, Catchall>;
+  pick<Mask extends keyof T>(
+    mask: Mask[]
+  ): ZodObject<Pick<T, Mask>, UnknownKeys, Catchall>;
+  pick(mask: any): any {
     const shape: any = {};
-
     util.objectKeys(mask).forEach((key) => {
       if (mask[key] && this.shape[key]) {
         shape[key] = this.shape[key];
       }
     });
-
     return new ZodObject({
       ...this._def,
       shape: () => shape,
     }) as any;
   }
 
-  omit<Mask extends util.Exactly<{ [k in keyof T]?: true }, Mask>>(
-    mask: Mask
-  ): ZodObject<Omit<T, keyof Mask>, UnknownKeys, Catchall> {
+  omit<Mask extends util.noUndefined<keyof T>>(
+    mask: Record<Mask, true>
+  ): ZodObject<Omit<T, Mask>, UnknownKeys, Catchall>;
+  omit<Mask extends keyof T>(
+    mask: Mask[]
+  ): ZodObject<Omit<T, Mask>, UnknownKeys, Catchall>;
+  omit(mask: any): any {
     const shape: any = {};
-
     util.objectKeys(this.shape).forEach((key) => {
       if (!mask[key]) {
         shape[key] = this.shape[key];
       }
     });
-
     return new ZodObject({
       ...this._def,
       shape: () => shape,
@@ -2788,28 +2732,34 @@ export class ZodObject<
     UnknownKeys,
     Catchall
   >;
-  partial<Mask extends util.Exactly<{ [k in keyof T]?: true }, Mask>>(
-    mask: Mask
+  partial<Mask extends util.noUndefined<keyof T>>(
+    mask: Record<Mask, true>
   ): ZodObject<
     objectUtil.noNever<{
-      [k in keyof T]: k extends keyof Mask ? ZodOptional<T[k]> : T[k];
+      [k in keyof T]: k extends Mask ? ZodOptional<T[k]> : T[k];
+    }>,
+    UnknownKeys,
+    Catchall
+  >;
+  partial<Mask extends keyof T>(
+    mask: Mask[]
+  ): ZodObject<
+    objectUtil.noNever<{
+      [k in keyof T]: k extends Mask ? ZodOptional<T[k]> : T[k];
     }>,
     UnknownKeys,
     Catchall
   >;
   partial(mask?: any) {
     const newShape: any = {};
-
     util.objectKeys(this.shape).forEach((key) => {
       const fieldSchema = this.shape[key];
-
       if (mask && !mask[key]) {
         newShape[key] = fieldSchema;
       } else {
         newShape[key] = fieldSchema.optional();
       }
     });
-
     return new ZodObject({
       ...this._def,
       shape: () => newShape,
@@ -2821,25 +2771,32 @@ export class ZodObject<
     UnknownKeys,
     Catchall
   >;
-  required<Mask extends util.Exactly<{ [k in keyof T]?: true }, Mask>>(
-    mask: Mask
+  required<Mask extends util.noUndefined<keyof T>>(
+    mask: Record<Mask, true>
   ): ZodObject<
     objectUtil.noNever<{
-      [k in keyof T]: k extends keyof Mask ? deoptional<T[k]> : T[k];
+      [k in keyof T]: k extends Mask ? deoptional<T[k]> : T[k];
+    }>,
+    UnknownKeys,
+    Catchall
+  >;
+  required<Mask extends keyof T>(
+    mask: Mask[]
+  ): ZodObject<
+    objectUtil.noNever<{
+      [k in keyof T]: k extends Mask ? deoptional<T[k]> : T[k];
     }>,
     UnknownKeys,
     Catchall
   >;
   required(mask?: any) {
     const newShape: any = {};
-
     util.objectKeys(this.shape).forEach((key) => {
       if (mask && !mask[key]) {
         newShape[key] = this.shape[key];
       } else {
         const fieldSchema = this.shape[key];
         let newField = fieldSchema;
-
         while (newField instanceof ZodOptional) {
           newField = (newField as ZodOptional<any>)._def.innerType;
         }
@@ -2847,7 +2804,6 @@ export class ZodObject<
         newShape[key] = newField;
       }
     });
-
     return new ZodObject({
       ...this._def,
       shape: () => newShape,
@@ -2855,21 +2811,13 @@ export class ZodObject<
   }
 
   keyof(): ZodEnum<enumUtil.UnionToTupleString<keyof T>> {
-    return createZodEnum(
-      util.objectKeys(this.shape) as [string, ...string[]]
-    ) as any;
+    return createZodEnum(util.objectKeys(this.shape)) as any;
   }
 
   static create = <T extends ZodRawShape>(
     shape: T,
     params?: RawCreateParams
-  ): ZodObject<
-    T,
-    "strip",
-    ZodTypeAny,
-    objectOutputType<T, ZodTypeAny, "strip">,
-    objectInputType<T, ZodTypeAny, "strip">
-  > => {
+  ): ZodObject<T> => {
     return new ZodObject({
       shape: () => shape,
       unknownKeys: "strip",
@@ -2895,7 +2843,7 @@ export class ZodObject<
   static lazycreate = <T extends ZodRawShape>(
     shape: () => T,
     params?: RawCreateParams
-  ): ZodObject<T, "strip"> => {
+  ): ZodObject<T> => {
     return new ZodObject({
       shape,
       unknownKeys: "strip",
