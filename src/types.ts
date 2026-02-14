@@ -377,7 +377,7 @@ export abstract class ZodType<
     return new ZodEffects({
       schema: this,
       typeName: ZodFirstPartyTypeKind.ZodEffects,
-      effect: { type: "refinement", refinement },
+      effect: { type: "transform", refinement },
     });
   }
 
