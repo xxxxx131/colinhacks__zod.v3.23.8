@@ -4521,13 +4521,9 @@ export class ZodEffects<
         const result = effect.refinement(acc, checkCtx);
         if (ctx.common.async) {
           return Promise.resolve(result);
+        } else {
+          return result;
         }
-        if (result instanceof Promise) {
-          throw new Error(
-            "Async refinement encountered during synchronous parse operation. Use .parseAsync instead."
-          );
-        }
-        return acc;
       };
 
       if (ctx.common.async === false) {
