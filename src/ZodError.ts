@@ -272,7 +272,7 @@ export class ZodError<T = any> extends Error {
   };
 
   static assert(value: unknown): asserts value is ZodError {
-    if (!(value instanceof ZodError)) {
+    if (value instanceof ZodError) {
       throw new Error(`Not a ZodError: ${value}`);
     }
   }
