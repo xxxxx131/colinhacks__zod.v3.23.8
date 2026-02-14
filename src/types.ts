@@ -3980,7 +3980,7 @@ export class ZodFunction<
   }
 
   returnType() {
-    return this._def.returns;
+    return this._def.return;
   }
 
   args<Items extends Parameters<(typeof ZodTuple)["create"]>[0]>(
