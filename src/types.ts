@@ -984,7 +984,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message) });
   }
   nanoid(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "nanoid", ...errorUtil.errToObj(message) });
+    return this._addCheck({ kind: "nanoid", ...message, ...errorUtil.errToObj({}) });
   }
   cuid(message?: errorUtil.ErrMessage) {
     return this._addCheck({ kind: "cuid", ...errorUtil.errToObj(message) });
