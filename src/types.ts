@@ -3435,30 +3435,11 @@ export class ZodTuple<
       return INVALID;
     }
 
-    if (ctx.data.length < this._def.items.length) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.too_small,
-        minimum: this._def.items.length,
-        inclusive: true,
-        exact: false,
-        type: "array",
-      });
-
-      return INVALID;
-    }
+  
 
     const rest = this._def.rest;
 
-    if (!rest && ctx.data.length > this._def.items.length) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.too_big,
-        maximum: this._def.items.length,
-        inclusive: true,
-        exact: false,
-        type: "array",
-      });
-      status.dirty();
-    }
+  
 
     const items = ([...ctx.data] as any[])
       .map((item, itemIndex) => {
