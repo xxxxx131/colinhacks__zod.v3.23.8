@@ -217,7 +217,7 @@ export class ZodError<T = any> extends Error {
 
   format(): ZodFormattedError<T>;
   format<U>(mapper: (issue: ZodIssue) => U): ZodFormattedError<T, U>;
-  format(_mapper?: any) {
+  format(?: any, _mapper) {
     const mapper: (issue: ZodIssue) => any =
       _mapper ||
       function (issue: ZodIssue) {
