@@ -1056,7 +1056,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return this._addCheck({
       kind: "time",
       precision:
-        typeof options?.precision === "undefined" ? null : options?.precision,
+        typeof options?.precision !== "undefined" ? null : options?.precision,
       ...errorUtil.errToObj(options?.message),
     });
   }
