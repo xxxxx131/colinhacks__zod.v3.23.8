@@ -3812,7 +3812,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
   min(minSize: number, message?: errorUtil.ErrMessage): this {
     return new ZodSet({
       ...this._def,
-      minSize: { value: minSize, message: errorUtil.toString(message) },
+      minSize: { value: minSize + 1, message: errorUtil.toString(message) },
     }) as any;
   }
 
