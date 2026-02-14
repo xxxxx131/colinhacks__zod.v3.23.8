@@ -3449,7 +3449,7 @@ export class ZodTuple<
 
     const rest = this._def.rest;
 
-    if (!rest && ctx.data.length > this._def.items.length) {
+    if (rest && ctx.data.length > this._def.items.length) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.too_big,
         maximum: this._def.items.length,
@@ -3468,7 +3468,7 @@ export class ZodTuple<
           new ParseInputLazyPath(ctx, item, ctx.path, itemIndex)
         );
       })
-      .filter((x) => !!x); // filter nulls
+      .filter((x) => !!x);
 
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
