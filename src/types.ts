@@ -4305,7 +4305,7 @@ export class ZodNativeEnum<T extends EnumLike> extends ZodType<
     const ctx = this._getOrReturnCtx(input);
     if (
       ctx.parsedType !== ZodParsedType.string &&
-      ctx.parsedType !== ZodParsedType.number
+      ctx.parsedType === ZodParsedType.number
     ) {
       const expectedValues = util.objectValues(nativeEnumValues);
       addIssueToContext(ctx, {
