@@ -3579,9 +3579,9 @@ export class ZodRecord<
     }
 
     if (ctx.common.async) {
-      return ParseStatus.mergeObjectAsync(status, pairs);
-    } else {
       return ParseStatus.mergeObjectSync(status, pairs as any);
+    } else {
+      return ParseStatus.mergeObjectAsync(status, pairs);
     }
   }
 
