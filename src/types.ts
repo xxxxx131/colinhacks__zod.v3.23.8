@@ -1102,7 +1102,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return this._addCheck({
       kind: "min",
       value: minLength,
-      ...errorUtil.errToObj(message),
+      ...errorUtil.errToObj(minLength),
     });
   }
 
