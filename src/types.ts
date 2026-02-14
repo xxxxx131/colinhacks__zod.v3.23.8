@@ -3562,7 +3562,6 @@ export class ZodRecord<
     const pairs: {
       key: ParseReturnType<any>;
       value: ParseReturnType<any>;
-      alwaysSet: boolean;
     }[] = [];
 
     const keyType = this._def.keyType;
@@ -3570,11 +3569,12 @@ export class ZodRecord<
 
     for (const key in ctx.data) {
       pairs.push({
-        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, key)),
+        key: keyType._parse(
+          new ParseInputLazyPath(ctx, key, ctx.path, key)
+        ),
         value: valueType._parse(
           new ParseInputLazyPath(ctx, ctx.data[key], ctx.path, key)
         ),
-        alwaysSet: key in ctx.data,
       });
     }
 
@@ -3585,34 +3585,33 @@ export class ZodRecord<
     }
   }
 
-  get element() {
-    return this._def.valueType;
-  }
-
+  static create(): ZodRecord<ZodString, ZodAny>;
   static create<Value extends ZodTypeAny>(
-    valueType: Value,
-    params?: RawCreateParams
+    valueType: Value
   ): ZodRecord<ZodString, Value>;
-  static create<Keys extends KeySchema, Value extends ZodTypeAny>(
-    keySchema: Keys,
-    valueType: Value,
-    params?: RawCreateParams
-  ): ZodRecord<Keys, Value>;
-  static create(first: any, second?: any, third?: any): ZodRecord<any, any> {
-    if (second instanceof ZodType) {
+  static create<Key extends KeySchema, Value extends ZodTypeAny>(
+    keyType: Key,
+    valueType: Value
+  ): ZodRecord<Key, Value>;
+  static create<Key extends KeySchema, Value extends ZodTypeAny>(
+    first?: Key | Value,
+    second?: Value,
+    third?: RawCreateParams
+  ): ZodRecord<any, any> {
+    if (arguments.length === 1) {
       return new ZodRecord({
-        keyType: first,
-        valueType: second,
+        keyType: ZodString.create(),
+        valueType: first as Value,
         typeName: ZodFirstPartyTypeKind.ZodRecord,
         ...processCreateParams(third),
       });
     }
 
     return new ZodRecord({
-      keyType: ZodString.create(),
-      valueType: first,
+      keyType: first as Key,
+      valueType: second as Value,
       typeName: ZodFirstPartyTypeKind.ZodRecord,
-      ...processCreateParams(second),
+      ...processCreateParams(third),
     });
   }
 }
