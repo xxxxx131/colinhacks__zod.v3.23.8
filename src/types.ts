@@ -1269,11 +1269,11 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     const parsedType = this._getType(input);
     if (parsedType !== ZodParsedType.number) {
       const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
+      addIssueToContext({
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.number,
         received: ctx.parsedType,
-      });
+      }, ctx);
       return INVALID;
     }
 
@@ -1284,12 +1284,12 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
       if (check.kind === "int") {
         if (!util.isInteger(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          addIssueToContext({
             code: ZodIssueCode.invalid_type,
             expected: "integer",
             received: "float",
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "min") {
@@ -1297,7 +1297,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           ? input.data < check.value
           : input.data <= check.value;
         if (tooSmall) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
             minimum: check.value,
@@ -1313,7 +1313,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           ? input.data > check.value
           : input.data >= check.value;
         if (tooBig) {
-          ctx = this._getOrReturnCtx(input, ctx);
+          ctx = this._getOrReturnCtx(ctx, input);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
             maximum: check.value,
@@ -1326,21 +1326,21 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
         }
       } else if (check.kind === "multipleOf") {
         if (floatSafeRemainder(input.data, check.value) !== 0) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          ctx = this._getOrReturnCtx(ctx, input);
+          addIssueToContext({
             code: ZodIssueCode.not_multiple_of,
             multipleOf: check.value,
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "finite") {
         if (!Number.isFinite(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          addIssueToContext({
             code: ZodIssueCode.not_finite,
             message: check.message,
-          });
+          }, ctx);
           status.dirty();
         }
       } else {
