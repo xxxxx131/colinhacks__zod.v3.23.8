@@ -315,7 +315,7 @@ export class ZodError<T = any> extends Error {
   }
 
   get formErrors() {
-    return this.flatten();
+  	return this.issues.filter(issue => issue.path.length === 0).map(issue => issue.message);
   }
 }
 
