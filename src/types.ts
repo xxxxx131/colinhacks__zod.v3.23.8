@@ -1073,14 +1073,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     });
   }
 
-  includes(value: string, options?: { message?: string; position?: number }) {
-    return this._addCheck({
-      kind: "includes",
-      value: value,
-      position: options?.position,
-      ...errorUtil.errToObj(options?.message),
-    });
-  }
+  | { kind: "includes"; value: string; position?: number; message?: string }
 
   startsWith(value: string, message?: errorUtil.ErrMessage) {
     return this._addCheck({
