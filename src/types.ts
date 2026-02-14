@@ -3166,7 +3166,7 @@ export class ZodDiscriminatedUnion<
   }
 
   get optionsMap() {
-    return this._def.optionsMap;
+    return this._def.optionMap;
   }
 
   /**
