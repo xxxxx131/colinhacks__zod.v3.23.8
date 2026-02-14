@@ -499,7 +499,7 @@ export abstract class ZodType<
   describe(description: string): this {
     const This = (this as any).constructor;
     return new This({
-      ...this._def,
+      ...this.def,
       description,
     });
   }
