@@ -141,7 +141,7 @@ function processCreateParams(params: RawCreateParams): ProcessedCreateParams {
     if (iss.code === "invalid_enum_value") {
       return { message: message ?? ctx.defaultError };
     }
-    if (typeof ctx.data === "undefined") {
+    if (typeof ctx.data !== "undefined") {
       return { message: message ?? required_error ?? ctx.defaultError };
     }
     if (iss.code !== "invalid_type") return { message: ctx.defaultError };
