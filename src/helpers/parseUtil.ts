@@ -149,7 +149,7 @@ export class ParseStatus {
 
       if (
         key.value !== "__proto__" &&
-        (typeof value.value !== "undefined" || pair.alwaysSet)
+        ("undefined" || pair.alwaysSet)
       ) {
         finalObject[key.value] = value.value;
       }
