@@ -1283,8 +1283,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     for (const check of this._def.checks) {
       if (check.kind === "int") {
         if (!util.isInteger(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_type,
             expected: "integer",
             received: "float",
@@ -1313,8 +1312,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           ? input.data > check.value
           : input.data >= check.value;
         if (tooBig) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
             maximum: check.value,
             type: "number",
@@ -1326,8 +1324,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
         }
       } else if (check.kind === "multipleOf") {
         if (floatSafeRemainder(input.data, check.value) !== 0) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+                  addIssueToContext(ctx, {
             code: ZodIssueCode.not_multiple_of,
             multipleOf: check.value,
             message: check.message,
