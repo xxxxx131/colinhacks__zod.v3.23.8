@@ -4231,13 +4231,9 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
     return enumValues as any;
   }
 
-  get Values(): Values<T> {
-    const enumValues: any = {};
-    for (const val of this._def.values) {
-      enumValues[val] = val;
-    }
-    return enumValues as any;
-  }
+  export type Values<T extends EnumValues> = {
+    [k in T[number]]: k;
+  };
 
   get Enum(): Values<T> {
     const enumValues: any = {};
