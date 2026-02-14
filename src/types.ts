@@ -3424,7 +3424,7 @@ export class ZodTuple<
   ZodTupleDef<T, Rest>,
   InputTypeOfTupleWithRest<T, Rest>
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(ParseInput, input:): ParseReturnType<this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
     if (ctx.parsedType !== ZodParsedType.array) {
       addIssueToContext(ctx, {
@@ -3472,7 +3472,7 @@ export class ZodTuple<
 
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
-        return ParseStatus.mergeArray(status, results);
+        return ParseStatus.mergeArray(results, status);
       });
     } else {
       return ParseStatus.mergeArray(status, items as SyncParseReturnType[]);
