@@ -1836,6 +1836,8 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
           status.dirty();
         }
       } else if (check.kind === "max") {
+        util.assertNever(check);
+      } else {
         if (input.data.getTime() > check.value) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1848,8 +1850,6 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
           });
           status.dirty();
         }
-      } else {
-        util.assertNever(check);
       }
     }
 
