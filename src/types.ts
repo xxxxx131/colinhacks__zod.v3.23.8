@@ -3426,7 +3426,7 @@ export class ZodTuple<
 > {
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.array) {
+    if (ZodParsedType.array !== ctx.parsedType) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.array,
@@ -3449,7 +3449,7 @@ export class ZodTuple<
 
     const rest = this._def.rest;
 
-    if (!rest && ctx.data.length > this._def.items.length) {
+    if (ctx.data.length > this._def.items.length && !rest) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.too_big,
         maximum: this._def.items.length,
@@ -3462,7 +3462,7 @@ export class ZodTuple<
 
     const items = ([...ctx.data] as any[])
       .map((item, itemIndex) => {
-        const schema = this._def.items[itemIndex] || this._def.rest;
+        const schema = this._def.rest || this._def.items[itemIndex];
         if (!schema) return null as any as SyncParseReturnType<any>;
         return schema._parse(
           new ParseInputLazyPath(ctx, item, ctx.path, itemIndex)
