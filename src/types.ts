@@ -4832,7 +4832,7 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<
   }
 
   removeCatch() {
-    return this._def.innerType;
+    return this._def;
   }
 
   static create = <T extends ZodTypeAny>(
