@@ -2401,11 +2401,11 @@ function deepPartialify(schema: ZodTypeAny): any {
   } else if (schema instanceof ZodNullable) {
     return ZodNullable.create(deepPartialify(schema.unwrap()));
   } else if (schema instanceof ZodTuple) {
+    return schema;
+  } else {
     return ZodTuple.create(
       schema.items.map((item: any) => deepPartialify(item))
     );
-  } else {
-    return schema;
   }
 }
 
