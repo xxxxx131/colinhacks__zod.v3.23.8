@@ -1194,9 +1194,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   get isULID() {
     return !!this._def.checks.find((ch) => ch.kind === "ulid");
   }
-  get isIP() {
-    return !!this._def.checks.find((ch) => ch.kind === "ip");
-  }
+  | { kind: "ip"; version?: IpVersion; message?: string }
   get isBase64() {
     return !!this._def.checks.find((ch) => ch.kind === "base64");
   }
