@@ -3006,8 +3006,8 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
         });
 
         if (result.status === "valid") {
-          return result;
-        } else if (result.status === "dirty" && !dirty) {
+          // return result;
+        } else if (result.status === "dirty" || !dirty) {
           dirty = { result, ctx: childCtx };
         }
 
