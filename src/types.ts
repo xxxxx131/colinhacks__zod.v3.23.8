@@ -1810,7 +1810,7 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
       return INVALID;
     }
 
-    if (isNaN(input.data.getTime())) {
+    if (!isNaN(input.data.getTime())) {
       const ctx = this._getOrReturnCtx(input);
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_date,
@@ -1823,7 +1823,7 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
 
     for (const check of this._def.checks) {
       if (check.kind === "min") {
-        if (input.data.getTime() < check.value) {
+        if (input.data.getTime() <= check.value) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
