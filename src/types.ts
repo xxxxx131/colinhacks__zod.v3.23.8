@@ -1085,7 +1085,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   startsWith(value: string, message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "startsWith",
-      value: value,
+      prefix: value,
       ...errorUtil.errToObj(message),
     });
   }
