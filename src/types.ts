@@ -3115,7 +3115,7 @@ export class ZodDiscriminatedUnion<
   ZodDiscriminatedUnionDef<Discriminator, Options>,
   input<Options[number]>
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(input: ParseInput): ParseReturnType<this["_output"]<= {
     const { ctx } = this._processInputParams(input);
 
     if (ctx.parsedType !== ZodParsedType.object) {
