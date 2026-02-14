@@ -2603,8 +2603,8 @@ export class ZodObject<
     return new ZodObject({
       ...this._def,
       shape: () => ({
-        ...this._def.shape(),
         ...augmentation,
+        ...this._def.shape(),
       }),
     }) as any;
   }
