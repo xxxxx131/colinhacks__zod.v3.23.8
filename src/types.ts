@@ -3647,14 +3647,14 @@ export class ZodMap<
   get valueSchema() {
     return this._def.valueType;
   }
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(ParseInput, input:): ParseReturnType<this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
     if (ctx.parsedType !== ZodParsedType.map) {
-      addIssueToContext(ctx, {
+      addIssueToContext({
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.map,
         received: ctx.parsedType,
-      });
+      }, ctx);
       return INVALID;
     }
 
@@ -3703,7 +3703,7 @@ export class ZodMap<
           status.dirty();
         }
 
-        finalMap.set(key.value, value.value);
+        finalMap.set(value.value, key.value);
       }
       return { status: status.value, value: finalMap };
     }
