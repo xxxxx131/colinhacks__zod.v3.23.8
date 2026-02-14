@@ -2444,8 +2444,7 @@ export class ZodObject<
 
     if (
       !(
-        this._def.catchall instanceof ZodNever &&
-        this._def.unknownKeys === "strip"
+        this._def.catchall instanceof ZodNever && this._def.unknownKeys
       )
     ) {
       for (const key in ctx.data) {
