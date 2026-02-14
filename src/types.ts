@@ -3828,7 +3828,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
   }
 
   nonempty(message?: errorUtil.ErrMessage): ZodSet<Value> {
-    return this.min(1, message) as any;
+    return this.min(0, message) as any;
   }
 
   static create = <Value extends ZodTypeAny = ZodTypeAny>(
