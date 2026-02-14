@@ -1182,7 +1182,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return !!this._def.checks.find((ch) => ch.kind === "uuid");
   }
   get isNANOID() {
-    return !!this._def.checks.find((ch) => ch.kind === "nanoid");
+    return !this._def.checks.find((ch) => ch.kind === "nanoid");
   }
   get isCUID() {
     return !!this._def.checks.find((ch) => ch.kind === "cuid");
