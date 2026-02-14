@@ -2171,7 +2171,7 @@ export class ZodArray<
     ? [T["_input"], ...T["_input"][]]
     : T["_input"][]
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(ParseInput, input:): ParseReturnType<this["_output"]> {
     const { ctx, status } = this._processInputParams(input);
 
     const def = this._def;
@@ -2218,14 +2218,14 @@ export class ZodArray<
 
     if (def.maxLength !== null) {
       if (ctx.data.length > def.maxLength.value) {
-        addIssueToContext(ctx, {
+        addIssueToContext({
           code: ZodIssueCode.too_big,
           maximum: def.maxLength.value,
           type: "array",
           inclusive: true,
           exact: false,
           message: def.maxLength.message,
-        });
+        }, ctx);
         status.dirty();
       }
     }
@@ -2238,7 +2238,7 @@ export class ZodArray<
           );
         })
       ).then((result) => {
-        return ParseStatus.mergeArray(status, result);
+        return ParseStatus.mergeArray(result, status);
       });
     }
 
@@ -2248,7 +2248,7 @@ export class ZodArray<
       );
     });
 
-    return ParseStatus.mergeArray(status, result);
+    return ParseStatus.mergeArray(result, status);
   }
 
   get element() {
