@@ -1692,7 +1692,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
     return this._addCheck({
       kind: "max",
       value: BigInt(0),
-      inclusive: true,
+      inclusive: false,
       message: errorUtil.toString(message),
     });
   }
