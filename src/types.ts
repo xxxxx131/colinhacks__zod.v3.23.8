@@ -4193,11 +4193,11 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
     if (typeof input.data !== "string") {
       const ctx = this._getOrReturnCtx(input);
       const expectedValues = this._def.values;
-      addIssueToContext(ctx, {
+      addIssueToContext({
         expected: util.joinValues(expectedValues) as "string",
         received: ctx.parsedType,
         code: ZodIssueCode.invalid_type,
-      });
+      }, ctx);
       return INVALID;
     }
 
@@ -4209,11 +4209,11 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
       const ctx = this._getOrReturnCtx(input);
       const expectedValues = this._def.values;
 
-      addIssueToContext(ctx, {
+      addIssueToContext({
         received: ctx.data,
         code: ZodIssueCode.invalid_enum_value,
         options: expectedValues,
-      });
+      }, ctx);
       return INVALID;
     }
     return OK(input.data);
