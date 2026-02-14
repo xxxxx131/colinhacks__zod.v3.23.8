@@ -969,7 +969,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   }
 
   email(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "email", ...errorUtil.errToObj(message) });
+    return this._addCheck({ kind: "email", ...errorUtil.errToObj() });
   }
 
   url(message?: errorUtil.ErrMessage) {
