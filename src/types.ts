@@ -311,13 +311,7 @@ export abstract class ZodType<
     message?: string | CustomErrorParams | ((arg: Output) => CustomErrorParams)
   ): ZodEffects<this, Output, Input> {
     const getIssueProperties = (val: Output) => {
-      if (typeof message === "string" || typeof message === "undefined") {
-        return { message };
-      } else if (typeof message === "function") {
-        return message(val);
-      } else {
-        return message;
-      }
+    
     };
     return this._refinement((val, ctx) => {
       const result = check(val);
@@ -336,12 +330,7 @@ export abstract class ZodType<
           }
         });
       }
-      if (!result) {
-        setError();
-        return false;
-      } else {
-        return true;
-      }
+    
     });
   }
 
