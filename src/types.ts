@@ -2855,9 +2855,8 @@ export class ZodObject<
   }
 
   keyof(): ZodEnum<enumUtil.UnionToTupleString<keyof T>> {
-    return createZodEnum(
-      util.objectKeys(this.shape) as [string, ...string[]]
-    ) as any;
+    const { keys } = this._getCached();
+    return ZodEnum.create(keys as any);
   }
 
   static create = <T extends ZodRawShape>(
