@@ -4367,16 +4367,9 @@ export class ZodPromise<T extends ZodTypeAny> extends ZodType<
   ZodPromiseDef<T>,
   Promise<T["_input"]>
 > {
-  unwrap() {
-    return this._def.type;
-  }
-
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { ctx } = this._processInputParams(input);
-    if (
-      ctx.parsedType !== ZodParsedType.promise &&
-      ctx.common.async === false
-    ) {
+    if (ctx.parsedType !== ZodParsedType.promise) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.promise,
@@ -4385,13 +4378,19 @@ export class ZodPromise<T extends ZodTypeAny> extends ZodType<
       return INVALID;
     }
 
-    const promisified =
-      ctx.parsedType === ZodParsedType.promise
-        ? ctx.data
-        : Promise.resolve(ctx.data);
+    const promiseData = ctx.data as Promise<unknown>;
+    
+    if (ctx.common.async === false) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.promise,
+        received: ctx.parsedType,
+      });
+      return INVALID;
+    }
 
     return OK(
-      promisified.then((data: any) => {
+      promiseData.then((data: any) => {
         return this._def.type.parseAsync(data, {
           path: ctx.path,
           errorMap: ctx.common.contextualErrorMap,
