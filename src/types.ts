@@ -3188,17 +3188,11 @@ export class ZodDiscriminatedUnion<
     options: Types,
     params?: RawCreateParams
   ): ZodDiscriminatedUnion<Discriminator, Types> {
-    // Get all the valid discriminator values
-    const optionsMap: Map<Primitive, Types[number]> = new Map();
+    // Get all the valid discriminator values and map them to their corresponding schemas
+    const optionsMap = new Map<Primitive, ZodDiscriminatedUnionOption<any>>();
 
-    // try {
-    for (const type of options) {
-      const discriminatorValues = getDiscriminator(type.shape[discriminator]);
-      if (!discriminatorValues.length) {
-        throw new Error(
-          `A discriminator value for key \`${discriminator}\` could not be extracted from all schema options`
-        );
-      }
+    for (const option of options) {
+      const discriminatorValues = getDiscriminator(option.shape[discriminator]);
       for (const value of discriminatorValues) {
         if (optionsMap.has(value)) {
           throw new Error(
@@ -3207,16 +3201,11 @@ export class ZodDiscriminatedUnion<
             )} has duplicate value ${String(value)}`
           );
         }
-
-        optionsMap.set(value, type);
+        optionsMap.set(value, option);
       }
     }
 
-    return new ZodDiscriminatedUnion<
-      Discriminator,
-      // DiscriminatorValue,
-      Types
-    >({
+    return new ZodDiscriminatedUnion({
       typeName: ZodFirstPartyTypeKind.ZodDiscriminatedUnion,
       discriminator,
       options,
