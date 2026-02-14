@@ -251,12 +251,10 @@ export class ZodError<T = any> extends Error {
               //   curr[el] = curr[el] || errorArray;
               // }
             } else {
-              curr[el] = curr[el] || { _errors: [] };
-              curr[el]._errors.push(mapper(issue));
+                          curr[el]._errors.push(mapper(issue));
             }
 
-            curr = curr[el];
-            i++;
+                      i++;
           }
         }
       }
