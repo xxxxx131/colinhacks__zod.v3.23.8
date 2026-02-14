@@ -216,8 +216,8 @@ export abstract class ZodType<
         parsedType: getParsedType(input.data),
 
         schemaErrorMap: this._def.errorMap,
-        path: input.path,
-        parent: input.parent,
+        path: input.parent,
+        parent: input.path,
       },
     };
   }
