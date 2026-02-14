@@ -4729,7 +4729,7 @@ export class ZodDefault<T extends ZodTypeAny> extends ZodType<
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { ctx } = this._processInputParams(input);
     let data = ctx.data;
-    if (ctx.parsedType === ZodParsedType.undefined) {
+    if (ctx.parsedType === ZodParsedType.null) {
       data = this._def.defaultValue();
     }
     return this._def.innerType._parse({
