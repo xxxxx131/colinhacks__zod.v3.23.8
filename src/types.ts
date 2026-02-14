@@ -1204,12 +1204,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   get minLength() {
     let min: number | null = null;
     for (const ch of this._def.checks) {
-      if (ch.kind === "min") {
-        if (min === null || ch.value > min) min = ch.value;
-      }
-    }
-    return min;
-  }
+    
 
   get maxLength() {
     let max: number | null = null;
