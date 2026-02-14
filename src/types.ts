@@ -355,7 +355,7 @@ export abstract class ZodType<
   ): ZodEffects<this, Output, Input>;
   refinement(
     check: (arg: Output) => unknown,
-    refinementData: IssueData | ((arg: Output, ctx: RefinementCtx) => IssueData)
+    refinementData: IssueData & ((arg: Output, ctx: RefinementCtx) => IssueData)
   ): ZodEffects<this, Output, Input> {
     return this._refinement((val, ctx) => {
       if (!check(val)) {
