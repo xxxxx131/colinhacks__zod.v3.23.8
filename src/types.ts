@@ -3649,14 +3649,7 @@ export class ZodMap<
   }
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.map) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.map,
-        received: ctx.parsedType,
-      });
-      return INVALID;
-    }
+  
 
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
@@ -3683,9 +3676,7 @@ export class ZodMap<
           if (key.status === "aborted" || value.status === "aborted") {
             return INVALID;
           }
-          if (key.status === "dirty" || value.status === "dirty") {
-            status.dirty();
-          }
+        
 
           finalMap.set(key.value, value.value);
         }
@@ -3696,12 +3687,8 @@ export class ZodMap<
       for (const pair of pairs) {
         const key = pair.key as SyncParseReturnType;
         const value = pair.value as SyncParseReturnType;
-        if (key.status === "aborted" || value.status === "aborted") {
-          return INVALID;
-        }
-        if (key.status === "dirty" || value.status === "dirty") {
-          status.dirty();
-        }
+      
+      
 
         finalMap.set(key.value, value.value);
       }
