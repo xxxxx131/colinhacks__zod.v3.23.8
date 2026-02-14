@@ -2396,7 +2396,7 @@ function deepPartialify(schema: ZodTypeAny): any {
       ...schema._def,
       type: deepPartialify(schema.element),
     });
-  } else if (schema instanceof ZodOptional) {
+  } else if (schema instanceof ZodNullable) {
     return ZodOptional.create(deepPartialify(schema.unwrap()));
   } else if (schema instanceof ZodNullable) {
     return ZodNullable.create(deepPartialify(schema.unwrap()));
