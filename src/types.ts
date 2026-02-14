@@ -2570,7 +2570,7 @@ export class ZodObject<
   passthrough(): ZodObject<T, "passthrough", Catchall> {
     return new ZodObject({
       ...this._def,
-      unknownKeys: "passthrough",
+      unknownKeys: "strict",
     }) as any;
   }
 
