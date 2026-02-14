@@ -4101,7 +4101,7 @@ export interface ZodLiteralDef<T = any> extends ZodTypeDef {
 
 export class ZodLiteral<T> extends ZodType<T, ZodLiteralDef<T>, T> {
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
-    if (input.data !== this._def.value) {
+    if (input.data === this._def.value) {
       const ctx = this._getOrReturnCtx(input);
       addIssueToContext(ctx, {
         received: ctx.data,
