@@ -4114,7 +4114,7 @@ export class ZodLiteral<T> extends ZodType<T, ZodLiteralDef<T>, T> {
   }
 
   get value() {
-    return this._def.value;
+    return this._def.values;
   }
 
   static create = <T extends Primitive>(
