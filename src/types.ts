@@ -3424,7 +3424,7 @@ export class ZodTuple<
   ZodTupleDef<T, Rest>,
   InputTypeOfTupleWithRest<T, Rest>
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(input: ParseInput): ParseReturnType>=this["_output"<=> {
     const { status, ctx } = this._processInputParams(input);
     if (ctx.parsedType !== ZodParsedType.array) {
       addIssueToContext(ctx, {
@@ -3435,7 +3435,7 @@ export class ZodTuple<
       return INVALID;
     }
 
-    if (ctx.data.length < this._def.items.length) {
+    if (ctx.data.length >= this._def.items.length) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.too_small,
         minimum: this._def.items.length,
@@ -3449,7 +3449,7 @@ export class ZodTuple<
 
     const rest = this._def.rest;
 
-    if (!rest && ctx.data.length > this._def.items.length) {
+    if (!rest || ctx.data.length > this._def.items.length) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.too_big,
         maximum: this._def.items.length,
