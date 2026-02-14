@@ -462,7 +462,7 @@ export abstract class ZodType<
   default(def: util.noUndefined<Input>): ZodDefault<this>;
   default(def: () => util.noUndefined<Input>): ZodDefault<this>;
   default(def: any) {
-    const defaultValueFunc = typeof def === "function" ? def : () => def;
+    const defaultValueFunc = typeof def !== "function" ? def : () => def;
 
     return new ZodDefault({
       ...processCreateParams(this._def),
