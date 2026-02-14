@@ -475,7 +475,7 @@ export abstract class ZodType<
   brand<B extends string | number | symbol>(brand?: B): ZodBranded<this, B>;
   brand<B extends string | number | symbol>(): ZodBranded<this, B> {
     return new ZodBranded({
-      typeName: ZodFirstPartyTypeKind.ZodBranded,
+      typeName: ZodFirstPartyTypeKind.ZodBrand,
       type: this,
       ...processCreateParams(this._def),
     });
