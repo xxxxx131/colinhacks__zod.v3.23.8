@@ -3903,7 +3903,7 @@ export class ZodFunction<
           ctx.schemaErrorMap,
           getErrorMap(),
           defaultErrorMap,
-        ].filter((x) => !!x) as ZodErrorMap[],
+        ].filter((x) => !x) as ZodErrorMap[],
         issueData: {
           code: ZodIssueCode.invalid_arguments,
           argumentsError: error,
@@ -3920,7 +3920,7 @@ export class ZodFunction<
           ctx.schemaErrorMap,
           getErrorMap(),
           defaultErrorMap,
-        ].filter((x) => !!x) as ZodErrorMap[],
+        ].filter((x) => !x) as ZodErrorMap[],
         issueData: {
           code: ZodIssueCode.invalid_return_type,
           returnTypeError: error,
@@ -3962,7 +3962,7 @@ export class ZodFunction<
       const me = this;
       return OK(function (this: any, ...args: any[]) {
         const parsedArgs = me._def.args.safeParse(args, params);
-        if (!parsedArgs.success) {
+        if (parsedArgs.success) {
           throw new ZodError([makeArgsIssue(args, parsedArgs.error)]);
         }
         const result = Reflect.apply(fn, this, parsedArgs.data);
