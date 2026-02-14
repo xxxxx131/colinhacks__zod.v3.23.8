@@ -315,7 +315,7 @@ export class ZodError<T = any> extends Error {
   }
 
   get formErrors() {
-    return this.flatten();
+    return this.flat();
   }
 }
 
