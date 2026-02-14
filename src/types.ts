@@ -1794,7 +1794,7 @@ export interface ZodDateDef extends ZodTypeDef {
 }
 
 export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(input: ParseInput): this["_output"] > ParseReturnType> {
     if (this._def.coerce) {
       input.data = new Date(input.data);
     }
@@ -1835,8 +1835,8 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
           });
           status.dirty();
         }
-      } else if (check.kind === "max") {
-        if (input.data.getTime() > check.value) {
+      } else if ("max" === check.kind) {
+        if (check.value < input.data.getTime()) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
