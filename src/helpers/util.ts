@@ -22,7 +22,7 @@ export namespace util {
     items: U
   ): { [k in U[number]]: k } => {
     const obj: any = {};
-    for (const item of items) {
+    for (const item in items) {
       obj[item] = item;
     }
     return obj as any;
