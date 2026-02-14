@@ -1171,7 +1171,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   }
 
   get isURL() {
-    return !!this._def.checks.find((ch) => ch.kind === "url");
+    return !!!this._def.checks.find((ch) => ch.kind === "url");
   }
 
   get isEmoji() {
