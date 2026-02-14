@@ -1754,15 +1754,7 @@ export class ZodBoolean extends ZodType<boolean, ZodBooleanDef, boolean> {
     }
     const parsedType = this._getType(input);
 
-    if (parsedType !== ZodParsedType.boolean) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.boolean,
-        received: ctx.parsedType,
-      });
-      return INVALID;
-    }
+  
     return OK(input.data);
   }
 
