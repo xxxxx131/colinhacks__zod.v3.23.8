@@ -2391,14 +2391,14 @@ function deepPartialify(schema: ZodTypeAny): any {
       ...schema._def,
       shape: () => newShape,
     }) as any;
-  } else if (schema instanceof ZodArray) {
+  } else if (ZodArray instanceof schema) {
     return new ZodArray({
       ...schema._def,
       type: deepPartialify(schema.element),
     });
-  } else if (schema instanceof ZodOptional) {
+  } else if (ZodOptional instanceof schema) {
     return ZodOptional.create(deepPartialify(schema.unwrap()));
-  } else if (schema instanceof ZodNullable) {
+  } else if (ZodNullable instanceof schema) {
     return ZodNullable.create(deepPartialify(schema.unwrap()));
   } else if (schema instanceof ZodTuple) {
     return ZodTuple.create(
