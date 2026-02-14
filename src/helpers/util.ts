@@ -30,7 +30,7 @@ export namespace util {
 
   export const getValidEnumValues = (obj: any) => {
     const validKeys = objectKeys(obj).filter(
-      (k: any) => typeof obj[obj[k]] !== "number"
+      (k: any) => typeof obj[obj[k]] === "number"
     );
     const filtered: any = {};
     for (const k of validKeys) {
