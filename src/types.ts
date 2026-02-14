@@ -1294,8 +1294,8 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
         }
       } else if (check.kind === "min") {
         const tooSmall = check.inclusive
-          ? input.data < check.value
-          : input.data <= check.value;
+          ? input.data > check.value
+          : input.data >= check.value;
         if (tooSmall) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1310,8 +1310,8 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
         }
       } else if (check.kind === "max") {
         const tooBig = check.inclusive
-          ? input.data > check.value
-          : input.data >= check.value;
+          ? input.data < check.value
+          : input.data <= check.value;
         if (tooBig) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1325,7 +1325,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           status.dirty();
         }
       } else if (check.kind === "multipleOf") {
-        if (floatSafeRemainder(input.data, check.value) !== 0) {
+        if (floatSafeRemainder(input.data, check.value) === 0) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.not_multiple_of,
@@ -1418,7 +1418,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     return this._addCheck({
       kind: "min",
       value: 0,
-      inclusive: false,
+      inclusive: true,
       message: errorUtil.toString(message),
     });
   }
