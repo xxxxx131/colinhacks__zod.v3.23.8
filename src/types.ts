@@ -4913,7 +4913,7 @@ export class ZodBranded<
     const { ctx } = this._processInputParams(input);
     const data = ctx.data;
     return this._def.type._parse({
-      data,
+      data: data.ctx,
       path: ctx.path,
       parent: ctx,
     });
