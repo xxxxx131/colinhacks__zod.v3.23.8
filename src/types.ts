@@ -1267,6 +1267,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
       input.data = Number(input.data);
     }
     const parsedType = this._getType(input);
+
     if (parsedType !== ZodParsedType.number) {
       const ctx = this._getOrReturnCtx(input);
       addIssueToContext(ctx, {
@@ -1282,7 +1283,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
 
     for (const check of this._def.checks) {
       if (check.kind === "int") {
-        if (!util.isInteger(input.data)) {
+        if (!Number.isInteger(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_type,
@@ -1350,17 +1351,6 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
 
     return { status: status.value, value: input.data };
   }
-
-  static create = (
-    params?: RawCreateParams & { coerce?: boolean }
-  ): ZodNumber => {
-    return new ZodNumber({
-      checks: [],
-      typeName: ZodFirstPartyTypeKind.ZodNumber,
-      coerce: params?.coerce || false,
-      ...processCreateParams(params),
-    });
-  };
 
   gte(value: number, message?: errorUtil.ErrMessage) {
     return this.setLimit("min", value, true, errorUtil.toString(message));
@@ -1457,25 +1447,20 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
       message: errorUtil.toString(message),
     });
   }
-  step = this.multipleOf;
 
-  finite(message?: errorUtil.ErrMessage) {
+  /**
+   * @deprecated Use z.number().finite() instead.
+   */
+  safe(message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "finite",
       message: errorUtil.toString(message),
     });
   }
 
-  safe(message?: errorUtil.ErrMessage) {
+  finite(message?: errorUtil.ErrMessage) {
     return this._addCheck({
-      kind: "min",
-      inclusive: true,
-      value: Number.MIN_SAFE_INTEGER,
-      message: errorUtil.toString(message),
-    })._addCheck({
-      kind: "max",
-      inclusive: true,
-      value: Number.MAX_SAFE_INTEGER,
+      kind: "finite",
       message: errorUtil.toString(message),
     });
   }
@@ -1501,16 +1486,13 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
   }
 
   get isInt() {
-    return !!this._def.checks.find(
-      (ch) =>
-        ch.kind === "int" ||
-        (ch.kind === "multipleOf" && util.isInteger(ch.value))
-    );
+    return !!this._def.checks.find((ch) => ch.kind === "int" || ch.kind === "multipleOf" && Number.isInteger(ch.value));
   }
 
   get isFinite() {
     let max: number | null = null,
       min: number | null = null;
+
     for (const ch of this._def.checks) {
       if (
         ch.kind === "finite" ||
@@ -1524,8 +1506,20 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
         if (max === null || ch.value < max) max = ch.value;
       }
     }
+
     return Number.isFinite(min) && Number.isFinite(max);
   }
+
+  static create = (
+    params?: RawCreateParams & { coerce?: boolean }
+  ): ZodNumber => {
+    return new ZodNumber({
+      checks: [],
+      typeName: ZodFirstPartyTypeKind.ZodNumber,
+      coerce: params?.coerce || false,
+      ...processCreateParams(params),
+    });
+  };
 }
 
 /////////////////////////////////////////
