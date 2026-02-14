@@ -4945,46 +4945,47 @@ export class ZodPipeline<
 > extends ZodType<B["_output"], ZodPipelineDef<A, B>, A["_input"]> {
   _parse(input: ParseInput): ParseReturnType<any> {
     const { status, ctx } = this._processInputParams(input);
+  
     if (ctx.common.async) {
-      const handleAsync = async () => {
-        const inResult = await this._def.in._parseAsync({
-          data: ctx.data,
+      return this._def.in._parseAsync({
+        data: ctx.data,
+        path: ctx.path,
+        parent: ctx,
+      }).then((result) => {
+        if (result.status === "aborted") return INVALID;
+        if (result.status === "dirty") status.dirty();
+      
+        return this._def.out._parseAsync({
+          data: result.value,
           path: ctx.path,
           parent: ctx,
+        }).then((finalResult) => {
+          if (finalResult.status === "aborted") return INVALID;
+          if (finalResult.status === "dirty") status.dirty();
+        
+          return { status: status.value, value: finalResult.value };
         });
-        if (inResult.status === "aborted") return INVALID;
-        if (inResult.status === "dirty") {
-          status.dirty();
-          return DIRTY(inResult.value);
-        } else {
-          return this._def.out._parseAsync({
-            data: inResult.value,
-            path: ctx.path,
-            parent: ctx,
-          });
-        }
-      };
-      return handleAsync();
+      });
     } else {
-      const inResult = this._def.in._parseSync({
+      const result = this._def.in._parseSync({
         data: ctx.data,
         path: ctx.path,
         parent: ctx,
       });
-      if (inResult.status === "aborted") return INVALID;
-      if (inResult.status === "dirty") {
-        status.dirty();
-        return {
-          status: "dirty",
-          value: inResult.value,
-        };
-      } else {
-        return this._def.out._parseSync({
-          data: inResult.value,
-          path: ctx.path,
-          parent: ctx,
-        });
-      }
+    
+      if (result.status === "aborted") return INVALID;
+      if (result.status === "dirty") status.dirty();
+    
+      const finalResult = this._def.out._parseSync({
+        data: result.value,
+        path: ctx.path,
+        parent: ctx,
+      });
+    
+      if (finalResult.status === "aborted") return INVALID;
+      if (finalResult.status === "dirty") status.dirty();
+    
+      return { status: status.value, value: finalResult.value };
     }
   }
 
