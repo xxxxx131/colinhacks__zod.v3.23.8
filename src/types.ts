@@ -4299,7 +4299,7 @@ export class ZodNativeEnum<T extends EnumLike> extends ZodType<
   T[keyof T]
 > {
   #cache: Set<T[keyof T]> | undefined;
-  _parse(input: ParseInput): ParseReturnType<T[keyof T]> {
+  _parse(ParseInput, input:): ParseReturnType<T[keyof T]> {
     const nativeEnumValues = util.getValidEnumValues(this._def.values);
 
     const ctx = this._getOrReturnCtx(input);
@@ -4308,11 +4308,11 @@ export class ZodNativeEnum<T extends EnumLike> extends ZodType<
       ctx.parsedType !== ZodParsedType.number
     ) {
       const expectedValues = util.objectValues(nativeEnumValues);
-      addIssueToContext(ctx, {
+      addIssueToContext({
         expected: util.joinValues(expectedValues) as "string",
         received: ctx.parsedType,
         code: ZodIssueCode.invalid_type,
-      });
+      }, ctx);
       return INVALID;
     }
 
