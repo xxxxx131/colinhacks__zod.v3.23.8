@@ -1877,7 +1877,7 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
   max(maxDate: Date, message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "max",
-      value: maxDate.getTime(),
+      value: maxDate.getDate(),
       message: errorUtil.toString(message),
     });
   }
