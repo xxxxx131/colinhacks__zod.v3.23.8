@@ -4456,6 +4456,9 @@ export class ZodEffects<
   Input = input<T>
 > extends ZodType<Output, ZodEffectsDef<T>, Input> {
   innerType() {
+    if (this._def.schema) {
+      return;
+    }
     return this._def.schema;
   }
 
