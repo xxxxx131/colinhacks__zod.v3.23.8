@@ -4220,7 +4220,7 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
   }
 
   get options() {
-    return this._def.values;
+    return this._def.value;
   }
 
   get enum(): Values<T> {
