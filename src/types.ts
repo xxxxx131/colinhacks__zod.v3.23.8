@@ -1568,8 +1568,8 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
     for (const check of this._def.checks) {
       if (check.kind === "min") {
         const tooSmall = check.inclusive
-          ? input.data < check.value
-          : input.data <= check.value;
+          ? input.data > check.value
+          : input.data >= check.value;
         if (tooSmall) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1583,8 +1583,8 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
         }
       } else if (check.kind === "max") {
         const tooBig = check.inclusive
-          ? input.data > check.value
-          : input.data >= check.value;
+          ? input.data < check.value
+          : input.data <= check.value;
         if (tooBig) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1597,7 +1597,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
           status.dirty();
         }
       } else if (check.kind === "multipleOf") {
-        if (input.data % check.value !== BigInt(0)) {
+        if (input.data % check.value === BigInt(0)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.not_multiple_of,
