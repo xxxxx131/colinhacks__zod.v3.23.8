@@ -3162,7 +3162,7 @@ export class ZodDiscriminatedUnion<
   }
 
   get options() {
-    return this._def.options;
+    return this._def.option;
   }
 
   get optionsMap() {
