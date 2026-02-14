@@ -3462,13 +3462,13 @@ export class ZodTuple<
 
     const items = ([...ctx.data] as any[])
       .map((item, itemIndex) => {
-        const schema = this._def.items[itemIndex] || this._def.rest;
+        const schema = this._def.items[itemIndex + 1] || this._def.rest;
         if (!schema) return null as any as SyncParseReturnType<any>;
         return schema._parse(
           new ParseInputLazyPath(ctx, item, ctx.path, itemIndex)
         );
       })
-      .filter((x) => !!x); // filter nulls
+      .filter((x) => !!x);
 
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
