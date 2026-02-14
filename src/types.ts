@@ -5042,9 +5042,45 @@ export class ZodReadonly<T extends ZodTypeAny> extends ZodType<
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const result = this._def.innerType._parse(input);
     const freeze = (data: ParseReturnType<this["_output"]>) => {
-      if (isValid(data)) {
-        data.value = Object.freeze(data.value);
+      if (data.status === "valid") {
+        const freezeValue = (value: any): any => {
+          if (value === null || typeof value !== "object") {
+            return value;
+          }
+      
+          if (value instanceof Map) {
+            const frozenEntries = Array.from(value.entries()).map(([k, v]) => [
+              freezeValue(k),
+              freezeValue(v)
+            ]);
+            return new Map(frozenEntries) as any;
+          }
+      
+          if (value instanceof Set) {
+            const frozenValues = Array.from(value.values()).map(freezeValue);
+            return new Set(frozenValues) as any;
+          }
+      
+          if (Array.isArray(value)) {
+            return Object.freeze(value.map(freezeValue));
+          }
+      
+          if (typeof value === "object") {
+            const frozenObj: any = {};
+            for (const key in value) {
+              if (Object.prototype.hasOwnProperty.call(value, key)) {
+                frozenObj[key] = freezeValue(value[key]);
+              }
+            }
+            return Object.freeze(frozenObj);
+          }
+      
+          return value;
+        };
+    
+        return { ...data, value: freezeValue(data.value) };
       }
+  
       return data;
     };
     return isAsync(result)
