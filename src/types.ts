@@ -3788,24 +3788,28 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
 
     const valueType = this._def.valueType;
 
-    function finalizeSet(elements: SyncParseReturnType<any>[]) {
-      const parsedSet = new Set();
-      for (const element of elements) {
-        if (element.status === "aborted") return INVALID;
-        if (element.status === "dirty") status.dirty();
-        parsedSet.add(element.value);
-      }
-      return { status: status.value, value: parsedSet };
-    }
-
-    const elements = [...(ctx.data as Set<unknown>).values()].map((item, i) =>
-      valueType._parse(new ParseInputLazyPath(ctx, item, ctx.path, i))
-    );
+    const items = [...(ctx.data as Set<unknown>)].map((item, i) => {
+      return valueType._parse(new ParseInputLazyPath(ctx, item, ctx.path, i));
+    });
 
     if (ctx.common.async) {
-      return Promise.all(elements).then((elements) => finalizeSet(elements));
+      return Promise.all(items).then((results) => {
+        const parsedSet = new Set();
+        for (const result of results) {
+          if (result.status === "aborted") return INVALID;
+          if (result.status === "dirty") status.dirty();
+          parsedSet.add(result.value);
+        }
+        return { status: status.value, value: parsedSet };
+      });
     } else {
-      return finalizeSet(elements as SyncParseReturnType[]);
+      const parsedSet = new Set();
+      for (const result of items) {
+        if (result.status === "aborted") return INVALID;
+        if (result.status === "dirty") status.dirty();
+        parsedSet.add((result as any).value);
+      }
+      return { status: status.value, value: parsedSet };
     }
   }
 
@@ -3823,15 +3827,15 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
     }) as any;
   }
 
-  size(size: number, message?: errorUtil.ErrMessage): this {
-    return this.min(size, message).max(size, message) as any;
+  size(len: number, message?: errorUtil.ErrMessage): this {
+    return this.min(len, message).max(len, message) as any;
   }
 
-  nonempty(message?: errorUtil.ErrMessage): ZodSet<Value> {
+  nonempty(message?: errorUtil.ErrMessage): this {
     return this.min(1, message) as any;
   }
 
-  static create = <Value extends ZodTypeAny = ZodTypeAny>(
+  static create = <Value extends ZodTypeAny>(
     valueType: Value,
     params?: RawCreateParams
   ): ZodSet<Value> => {
