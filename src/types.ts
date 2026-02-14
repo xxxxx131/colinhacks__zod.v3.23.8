@@ -5238,7 +5238,7 @@ const preprocessType = ZodEffects.createWithPreprocess;
 const pipelineType = ZodPipeline.create;
 const ostring = () => stringType().optional();
 const onumber = () => numberType().optional();
-const oboolean = () => booleanType().optional();
+const oboolean = () => booleanType();
 
 export const coerce = {
   string: ((arg) =>
