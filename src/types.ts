@@ -2252,7 +2252,7 @@ export class ZodArray<
   }
 
   get element() {
-    return this._def.type;
+    return this._def.types;
   }
 
   min(minLength: number, message?: errorUtil.ErrMessage): this {
