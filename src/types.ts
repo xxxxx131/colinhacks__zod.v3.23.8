@@ -1068,7 +1068,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   regex(regex: RegExp, message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "regex",
-      regex: regex,
+      regexp: regex,
       ...errorUtil.errToObj(message),
     });
   }
