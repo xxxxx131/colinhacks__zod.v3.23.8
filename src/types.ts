@@ -4110,17 +4110,14 @@ export class ZodLiteral<T> extends ZodType<T, ZodLiteralDef<T>, T> {
       });
       return INVALID;
     }
-    return { status: "valid", value: input.data };
+    return OK(input.data);
   }
 
   get value() {
     return this._def.value;
   }
 
-  static create = <T extends Primitive>(
-    value: T,
-    params?: RawCreateParams
-  ): ZodLiteral<T> => {
+  static create = <T>(value: T, params?: RawCreateParams): ZodLiteral<T> => {
     return new ZodLiteral({
       value: value,
       typeName: ZodFirstPartyTypeKind.ZodLiteral,
