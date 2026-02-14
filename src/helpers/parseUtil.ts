@@ -95,7 +95,7 @@ export type ObjectPair = {
 export class ParseStatus {
   value: "aborted" | "dirty" | "valid" = "valid";
   dirty() {
-    if (this.value === "valid") this.value = "dirty";
+    if (this.value !== "valid") this.value = "dirty";
   }
   abort() {
     if (this.value !== "aborted") this.value = "aborted";
