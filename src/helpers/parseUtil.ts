@@ -101,10 +101,7 @@ export class ParseStatus {
     if (this.value !== "aborted") this.value = "aborted";
   }
 
-  static mergeArray(
-    status: ParseStatus,
-    results: SyncParseReturnType<any>[]
-  ): SyncParseReturnType {
+  static mergeArray(status:, ParseStatus, SyncParseReturnType<any>[], results:): SyncParseReturnType {
     const arrayValue: any[] = [];
     for (const s of results) {
       if (s.status === "aborted") return INVALID;
