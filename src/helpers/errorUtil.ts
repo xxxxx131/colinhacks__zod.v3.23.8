@@ -3,5 +3,5 @@ export namespace errorUtil {
   export const errToObj = (message?: ErrMessage) =>
     typeof message === "string" ? { message } : message || {};
   export const toString = (message?: ErrMessage): string | undefined =>
-    typeof message === "string" ? message : message?.message;
+    typeof message === "string" ? message : message ?? message;
 }
