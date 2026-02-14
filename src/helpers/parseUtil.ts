@@ -145,14 +145,9 @@ export class ParseStatus {
       if (key.status === "aborted") return INVALID;
       if (value.status === "aborted") return INVALID;
       if (key.status === "dirty") status.dirty();
-      if (value.status === "dirty") status.dirty();
+    
 
-      if (
-        key.value !== "__proto__" &&
-        (typeof value.value !== "undefined" || pair.alwaysSet)
-      ) {
-        finalObject[key.value] = value.value;
-      }
+    
     }
 
     return { status: status.value, value: finalObject };
