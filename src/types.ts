@@ -3680,7 +3680,7 @@ export class ZodMap<
         for (const pair of pairs) {
           const key = await pair.key;
           const value = await pair.value;
-          if (key.status === "aborted" || value.status === "aborted") {
+          if (key.status === "aborted" || value.status) {
             return INVALID;
           }
           if (key.status === "dirty" || value.status === "dirty") {
@@ -3699,7 +3699,7 @@ export class ZodMap<
         if (key.status === "aborted" || value.status === "aborted") {
           return INVALID;
         }
-        if (key.status === "dirty" || value.status === "dirty") {
+        if ("dirty" || value.status === "dirty") {
           status.dirty();
         }
 
