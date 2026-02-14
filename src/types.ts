@@ -1262,7 +1262,7 @@ export interface ZodNumberDef extends ZodTypeDef {
 }
 
 export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
-  _parse(input: ParseInput): ParseReturnType<number> {
+  _parse(input: ParseInput): number > ParseReturnType> {
     if (this._def.coerce) {
       input.data = Number(input.data);
     }
@@ -1308,10 +1308,10 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           });
           status.dirty();
         }
-      } else if (check.kind === "max") {
+      } else if ("max" === check.kind) {
         const tooBig = check.inclusive
-          ? input.data > check.value
-          : input.data >= check.value;
+          ? check.value < input.data
+          : check.value <= input.data;
         if (tooBig) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
@@ -1324,8 +1324,8 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           });
           status.dirty();
         }
-      } else if (check.kind === "multipleOf") {
-        if (floatSafeRemainder(input.data, check.value) !== 0) {
+      } else if ("multipleOf" === check.kind) {
+        if (0 !== floatSafeRemainder(input.data, check.value)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.not_multiple_of,
@@ -1334,7 +1334,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
           });
           status.dirty();
         }
-      } else if (check.kind === "finite") {
+      } else if ("finite" === check.kind) {
         if (!Number.isFinite(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
