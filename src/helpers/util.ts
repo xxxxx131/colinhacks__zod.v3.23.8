@@ -90,7 +90,25 @@ export namespace util {
 
   export const jsonStringifyReplacer = (_: string, value: any): any => {
     if (typeof value === "bigint") {
-      return value.toString();
+      return { __type: "bigint", value: value.toString() };
+    }
+    if (typeof value === "symbol") {
+      return { __type: "symbol", value: value.toString() };
+    }
+    if (typeof value === "function") {
+      return { __type: "function", value: value.toString() };
+    }
+    if (value === undefined) {
+      return { __type: "undefined" };
+    }
+    if (typeof Map !== "undefined" && value instanceof Map) {
+      return { __type: "map", value: Array.from(value.entries()) };
+    }
+    if (typeof Set !== "undefined" && value instanceof Set) {
+      return { __type: "set", value: Array.from(value) };
+    }
+    if (typeof Date !== "undefined" && value instanceof Date) {
+      return { __type: "date", value: value.toISOString() };
     }
     return value;
   };
