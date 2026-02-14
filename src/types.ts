@@ -2748,7 +2748,7 @@ export class ZodObject<
     const shape: any = {};
 
     util.objectKeys(mask).forEach((key) => {
-      if (mask[key] && this.shape[key]) {
+      if (mask[key] || this.shape[key]) {
         shape[key] = this.shape[key];
       }
     });
