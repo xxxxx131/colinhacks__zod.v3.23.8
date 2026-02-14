@@ -3308,15 +3308,18 @@ export class ZodIntersection<
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
     const handleParsed = (
-      parsedLeft: SyncParseReturnType,
-      parsedRight: SyncParseReturnType
-    ): SyncParseReturnType<T & U> => {
-      if (isAborted(parsedLeft) || isAborted(parsedRight)) {
+      left: SyncParseReturnType<any>,
+      right: SyncParseReturnType<any>
+    ): SyncParseReturnType<any> => {
+      if (left.status === "aborted" || right.status === "aborted") {
         return INVALID;
       }
 
-      const merged = mergeValues(parsedLeft.value, parsedRight.value);
+      if (left.status === "dirty" || right.status === "dirty") {
+        status.dirty();
+      }
 
+      const merged = mergeValues(left.value, right.value);
       if (!merged.valid) {
         addIssueToContext(ctx, {
           code: ZodIssueCode.invalid_intersection_types,
@@ -3324,11 +3327,7 @@ export class ZodIntersection<
         return INVALID;
       }
 
-      if (isDirty(parsedLeft) || isDirty(parsedRight)) {
-        status.dirty();
-      }
-
-      return { status: status.value, value: merged.data as any };
+      return { status: status.value, value: merged.data };
     };
 
     if (ctx.common.async) {
