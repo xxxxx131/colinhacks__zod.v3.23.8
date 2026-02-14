@@ -4480,7 +4480,7 @@ export class ZodEffects<
         }
       },
       get path() {
-        return ctx.path;
+        return ctx.pathname;
       },
     };
 
