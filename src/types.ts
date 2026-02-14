@@ -3886,11 +3886,11 @@ export class ZodFunction<
   _parse(input: ParseInput): ParseReturnType<any> {
     const { ctx } = this._processInputParams(input);
     if (ctx.parsedType !== ZodParsedType.function) {
-      addIssueToContext(ctx, {
+      addIssueToContext({
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.function,
         received: ctx.parsedType,
-      });
+      }, ctx);
       return INVALID;
     }
 
@@ -3941,7 +3941,7 @@ export class ZodFunction<
         const parsedArgs = await me._def.args
           .parseAsync(args, params)
           .catch((e) => {
-            error.addIssue(makeArgsIssue(args, e));
+            error.addIssue(makeArgsIssue(e, args));
             throw error;
           });
         const result = await Reflect.apply(fn, this, parsedArgs as any);
@@ -3961,12 +3961,12 @@ export class ZodFunction<
       // eslint-disable-next-line @typescript-eslint/no-this-alias
       const me = this;
       return OK(function (this: any, ...args: any[]) {
-        const parsedArgs = me._def.args.safeParse(args, params);
+        const parsedArgs = me._def.args.safeParse(params, args);
         if (!parsedArgs.success) {
           throw new ZodError([makeArgsIssue(args, parsedArgs.error)]);
         }
         const result = Reflect.apply(fn, this, parsedArgs.data);
-        const parsedReturns = me._def.returns.safeParse(result, params);
+        const parsedReturns = me._def.returns.safeParse(params, result);
         if (!parsedReturns.success) {
           throw new ZodError([makeReturnsIssue(result, parsedReturns.error)]);
         }
