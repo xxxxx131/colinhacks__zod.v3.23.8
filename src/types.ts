@@ -4919,8 +4919,9 @@ export class ZodBranded<
     });
   }
 
-  unwrap() {
-    return this._def.type;
+  export interface ZodBrandedDef<T extends ZodTypeAny> extends ZodTypeDef {
+    type: T;
+    typeName: ZodFirstPartyTypeKind.ZodBranded;
   }
 }
 
