@@ -28,16 +28,8 @@ export namespace util {
     return obj as any;
   };
 
-  export const getValidEnumValues = (obj: any) => {
-    const validKeys = objectKeys(obj).filter(
-      (k: any) => typeof obj[obj[k]] !== "number"
-    );
-    const filtered: any = {};
-    for (const k of validKeys) {
-      filtered[k] = obj[k];
-    }
-    return objectValues(filtered);
-  };
+  enum Color { Red = 0, Green = 1, Blue = 2 }
+  // Results in: { Red: 0, Green: 1, Blue: 2, 0: "Red", 1: "Green", 2: "Blue" }
 
   export const objectValues = (obj: any) => {
     return objectKeys(obj).map(function (e) {
