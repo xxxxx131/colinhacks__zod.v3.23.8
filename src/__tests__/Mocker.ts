@@ -25,7 +25,7 @@ export class Mocker {
     return new Date(Math.floor(Date.now() * Math.random()));
   }
   get symbol() {
-    return testSymbol;
+    return Symbol(this.string);
   }
   get null(): null {
     return null;
