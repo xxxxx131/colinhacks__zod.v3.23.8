@@ -174,7 +174,13 @@ export const getParsedType = (data: any): ZodParsedType => {
       return ZodParsedType.string;
 
     case "number":
-      return isNaN(data) ? ZodParsedType.nan : ZodParsedType.number;
+      if (isNaN(data)) {
+        return ZodParsedType.nan;
+      }
+      if (util.isInteger(data)) {
+        return ZodParsedType.integer;
+      }
+      return ZodParsedType.float;
 
     case "boolean":
       return ZodParsedType.boolean;
@@ -189,28 +195,23 @@ export const getParsedType = (data: any): ZodParsedType => {
       return ZodParsedType.symbol;
 
     case "object":
-      if (Array.isArray(data)) {
-        return ZodParsedType.array;
-      }
       if (data === null) {
         return ZodParsedType.null;
       }
-      if (
-        data.then &&
-        typeof data.then === "function" &&
-        data.catch &&
-        typeof data.catch === "function"
-      ) {
-        return ZodParsedType.promise;
+      if (Array.isArray(data)) {
+        return ZodParsedType.array;
       }
-      if (typeof Map !== "undefined" && data instanceof Map) {
+      if (data instanceof Date) {
+        return ZodParsedType.date;
+      }
+      if (data instanceof Map) {
         return ZodParsedType.map;
       }
-      if (typeof Set !== "undefined" && data instanceof Set) {
+      if (data instanceof Set) {
         return ZodParsedType.set;
       }
-      if (typeof Date !== "undefined" && data instanceof Date) {
-        return ZodParsedType.date;
+      if (data instanceof Promise) {
+        return ZodParsedType.promise;
       }
       return ZodParsedType.object;
 
