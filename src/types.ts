@@ -1155,9 +1155,11 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
     return !!this._def.checks.find((ch) => ch.kind === "datetime");
   }
 
-  get isDate() {
-    return !!this._def.checks.find((ch) => ch.kind === "date");
-  }
+  | {
+      kind: "date";
+      // withDate: true;
+      message?: string;
+    }
 
   get isTime() {
     return !!this._def.checks.find((ch) => ch.kind === "time");
