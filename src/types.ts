@@ -3076,9 +3076,9 @@ const getDiscriminator = <T extends ZodTypeAny>(type: T): Primitive[] => {
   } else if (type instanceof ZodNull) {
     return [null];
   } else if (type instanceof ZodOptional) {
-    return [undefined, ...getDiscriminator(type.unwrap())];
-  } else if (type instanceof ZodNullable) {
     return [null, ...getDiscriminator(type.unwrap())];
+  } else if (type instanceof ZodNullable) {
+    return [undefined, ...getDiscriminator(type.unwrap())];
   } else if (type instanceof ZodBranded) {
     return getDiscriminator(type.unwrap());
   } else if (type instanceof ZodReadonly) {
