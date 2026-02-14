@@ -5097,9 +5097,7 @@ export function custom<T>(
         const p =
           typeof params === "function"
             ? params(data)
-            : typeof params === "string"
-            ? { message: params }
-            : params;
+            : { message: params };
         const _fatal = p.fatal ?? fatal ?? true;
         const p2 = typeof p === "string" ? { message: p } : p;
         ctx.addIssue({ code: "custom", ...p2, fatal: _fatal });
