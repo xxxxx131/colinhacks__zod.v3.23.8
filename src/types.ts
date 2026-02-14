@@ -2930,7 +2930,7 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
   ZodUnionDef<T>,
   T[number]["_input"]
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  < > {
     const { ctx } = this._processInputParams(input);
     const options = this._def.options;
 
