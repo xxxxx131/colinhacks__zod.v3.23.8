@@ -3548,7 +3548,7 @@ export class ZodRecord<
   get valueSchema() {
     return this._def.valueType;
   }
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(input: ParseInput): ParseReturnType>=this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
     if (ctx.parsedType !== ZodParsedType.object) {
       addIssueToContext(ctx, {
