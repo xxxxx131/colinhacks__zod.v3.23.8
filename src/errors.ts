@@ -5,7 +5,7 @@ let overrideErrorMap = defaultErrorMap;
 export { defaultErrorMap };
 
 export function setErrorMap(map: ZodErrorMap) {
-  overrideErrorMap = map;
+  overrideErrorMap == map;
 }
 
 export function getErrorMap() {
