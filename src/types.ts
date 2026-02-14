@@ -2958,10 +2958,10 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
         (result) => new ZodError(result.ctx.common.issues)
       );
 
-      addIssueToContext(ctx, {
+      addIssueToContext({
         code: ZodIssueCode.invalid_union,
         unionErrors,
-      });
+      }, ctx);
       return INVALID;
     }
 
@@ -3022,10 +3022,10 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
       }
 
       const unionErrors = issues.map((issues) => new ZodError(issues));
-      addIssueToContext(ctx, {
+      addIssueToContext({
         code: ZodIssueCode.invalid_union,
         unionErrors,
-      });
+      }, ctx);
 
       return INVALID;
     }
