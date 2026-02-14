@@ -4190,17 +4190,6 @@ export class ZodEnum<T extends [string, ...string[]]> extends ZodType<
   #cache: Set<T[number]> | undefined;
 
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
-    if (typeof input.data !== "string") {
-      const ctx = this._getOrReturnCtx(input);
-      const expectedValues = this._def.values;
-      addIssueToContext(ctx, {
-        expected: util.joinValues(expectedValues) as "string",
-        received: ctx.parsedType,
-        code: ZodIssueCode.invalid_type,
-      });
-      return INVALID;
-    }
-
     if (!this.#cache) {
       this.#cache = new Set(this._def.values);
     }
