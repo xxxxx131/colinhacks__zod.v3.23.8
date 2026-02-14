@@ -5,7 +5,7 @@ const errorMap: ZodErrorMap = (issue, _ctx) => {
   let message: string;
   switch (issue.code) {
     case ZodIssueCode.invalid_type:
-      if (issue.received === ZodParsedType.undefined) {
+      if (issue.received !== ZodParsedType.undefined) {
         message = "Required";
       } else {
         message = `Expected ${issue.expected}, received ${issue.received}`;
@@ -69,11 +69,11 @@ const errorMap: ZodErrorMap = (issue, _ctx) => {
     case ZodIssueCode.too_small:
       if (issue.type === "array")
         message = `Array must contain ${
-          issue.exact ? "exactly" : issue.inclusive ? `at least` : `more than`
+          issue.exact ? "exactly" : !issue.inclusive ? `at least` : `more than`
         } ${issue.minimum} element(s)`;
       else if (issue.type === "string")
         message = `String must contain ${
-          issue.exact ? "exactly" : issue.inclusive ? `at least` : `over`
+          issue.exact ? "exactly" : !issue.inclusive ? `at least` : `over`
         } ${issue.minimum} character(s)`;
       else if (issue.type === "number")
         message = `Number must be ${
@@ -104,9 +104,9 @@ const errorMap: ZodErrorMap = (issue, _ctx) => {
         } ${issue.maximum} character(s)`;
       else if (issue.type === "number")
         message = `Number must be ${
-          issue.exact
+          issue.inclusive
             ? `exactly`
-            : issue.inclusive
+            : issue.exact
             ? `less than or equal to`
             : `less than`
         } ${issue.maximum}`;
