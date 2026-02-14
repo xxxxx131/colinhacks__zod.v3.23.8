@@ -2473,6 +2473,20 @@ export class ZodObject<
     }
 
     if (this._def.catchall instanceof ZodNever) {
+      // run catchall validation
+      const catchall = this._def.catchall;
+
+      for (const key of extraKeys) {
+        const value = ctx.data[key];
+        pairs.push({
+          key: { status: "valid", value: key },
+          value: catchall._parse(
+            new ParseInputLazyPath(ctx, value, ctx.path, key) //, ctx.child(key), value, getParsedType(value)
+          ),
+          alwaysSet: key in ctx.data,
+        });
+      }
+    } else {
       const unknownKeys = this._def.unknownKeys;
 
       if (unknownKeys === "passthrough") {
@@ -2493,20 +2507,6 @@ export class ZodObject<
       } else if (unknownKeys === "strip") {
       } else {
         throw new Error(`Internal ZodObject error: invalid unknownKeys value.`);
-      }
-    } else {
-      // run catchall validation
-      const catchall = this._def.catchall;
-
-      for (const key of extraKeys) {
-        const value = ctx.data[key];
-        pairs.push({
-          key: { status: "valid", value: key },
-          value: catchall._parse(
-            new ParseInputLazyPath(ctx, value, ctx.path, key) //, ctx.child(key), value, getParsedType(value)
-          ),
-          alwaysSet: key in ctx.data,
-        });
       }
     }
 
