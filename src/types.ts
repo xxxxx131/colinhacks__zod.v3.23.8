@@ -4955,14 +4955,22 @@ export class ZodPipeline<
         if (inResult.status === "aborted") return INVALID;
         if (inResult.status === "dirty") {
           status.dirty();
-          return DIRTY(inResult.value);
-        } else {
-          return this._def.out._parseAsync({
-            data: inResult.value,
-            path: ctx.path,
-            parent: ctx,
-          });
         }
+  
+        const outResult = await this._def.out._parseAsync({
+          data: inResult.value,
+          path: ctx.path,
+          parent: ctx,
+        });
+  
+        if (outResult.status === "dirty") {
+          status.dirty();
+        }
+  
+        return {
+          status: status.value,
+          value: outResult.value,
+        };
       };
       return handleAsync();
     } else {
