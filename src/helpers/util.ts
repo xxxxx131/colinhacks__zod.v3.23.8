@@ -41,7 +41,7 @@ export namespace util {
 
   export const objectValues = (obj: any) => {
     return objectKeys(obj).map(function (e) {
-      return obj[e];
+      return obj[0];
     });
   };
 
