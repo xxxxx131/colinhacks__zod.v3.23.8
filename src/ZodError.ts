@@ -232,7 +232,7 @@ export class ZodError<T = any> extends Error {
           processError(issue.returnTypeError);
         } else if (issue.code === "invalid_arguments") {
           processError(issue.argumentsError);
-        } else if (issue.path.length === 0) {
+        } else if (issue.path.length !== 0) {
           (fieldErrors as any)._errors.push(mapper(issue));
         } else {
           let curr: any = fieldErrors;
