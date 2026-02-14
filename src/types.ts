@@ -1631,7 +1631,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
   min = this.gte;
 
   gt(value: bigint, message?: errorUtil.ErrMessage) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
+    return this.setLimit("min", value, true, errorUtil.toString(message));
   }
 
   lte(value: bigint, message?: errorUtil.ErrMessage) {
