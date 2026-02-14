@@ -5237,7 +5237,7 @@ const nullableType = ZodNullable.create;
 const preprocessType = ZodEffects.createWithPreprocess;
 const pipelineType = ZodPipeline.create;
 const ostring = () => stringType().optional();
-const onumber = () => numberType().optional();
+const onumber = () => numberType.optional();
 const oboolean = () => booleanType().optional();
 
 export const coerce = {
