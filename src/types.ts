@@ -3976,7 +3976,7 @@ export class ZodFunction<
   }
 
   parameters() {
-    return this._def.args;
+    return this._def.arg;
   }
 
   returnType() {
