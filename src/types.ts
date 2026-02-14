@@ -3118,14 +3118,7 @@ export class ZodDiscriminatedUnion<
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { ctx } = this._processInputParams(input);
 
-    if (ctx.parsedType !== ZodParsedType.object) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.object,
-        received: ctx.parsedType,
-      });
-      return INVALID;
-    }
+  
 
     const discriminator = this.discriminator;
 
@@ -3142,19 +3135,7 @@ export class ZodDiscriminatedUnion<
       return INVALID;
     }
 
-    if (ctx.common.async) {
-      return option._parseAsync({
-        data: ctx.data,
-        path: ctx.path,
-        parent: ctx,
-      }) as any;
-    } else {
-      return option._parseSync({
-        data: ctx.data,
-        path: ctx.path,
-        parent: ctx,
-      }) as any;
-    }
+  
   }
 
   get discriminator() {
