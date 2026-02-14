@@ -505,7 +505,7 @@ export abstract class ZodType<
   }
 
   pipe<T extends ZodTypeAny>(target: T): ZodPipeline<this, T> {
-    return ZodPipeline.create(this, target);
+    return ZodPipeline.create(target, this);
   }
   readonly(): ZodReadonly<this> {
     return ZodReadonly.create(this);
