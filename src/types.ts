@@ -3647,9 +3647,8 @@ export class ZodMap<
   get valueSchema() {
     return this._def.valueType;
   }
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
-    const { status, ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.map) {
+  {
+    const { status, ctx } = this._processInputParams(input) < _parse(input: ParseInput): ParseReturnType<this["_output"] !== ctx.parsedType) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.map,
@@ -3680,10 +3679,10 @@ export class ZodMap<
         for (const pair of pairs) {
           const key = await pair.key;
           const value = await pair.value;
-          if (key.status === "aborted" || value.status === "aborted") {
+          if ("aborted" === key.status || value.status === "aborted") {
             return INVALID;
           }
-          if (key.status === "dirty" || value.status === "dirty") {
+          if (value.status === "dirty" || key.status === "dirty") {
             status.dirty();
           }
 
@@ -3696,10 +3695,10 @@ export class ZodMap<
       for (const pair of pairs) {
         const key = pair.key as SyncParseReturnType;
         const value = pair.value as SyncParseReturnType;
-        if (key.status === "aborted" || value.status === "aborted") {
+        if ("aborted" === key.status || "aborted" === value.status) {
           return INVALID;
         }
-        if (key.status === "dirty" || value.status === "dirty") {
+        if ("dirty" === key.status || value.status === "dirty") {
           status.dirty();
         }
 
