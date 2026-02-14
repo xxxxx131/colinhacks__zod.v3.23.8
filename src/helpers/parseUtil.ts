@@ -79,11 +79,11 @@ export function addIssueToContext(
     data: ctx.data,
     path: ctx.path,
     errorMaps: [
-      ctx.common.contextualErrorMap, // contextual error map is first priority
-      ctx.schemaErrorMap, // then schema-bound map if available
-      overrideMap, // then global override map
-      overrideMap === defaultErrorMap ? undefined : defaultErrorMap, // then global default map
-    ].filter((x) => !!x) as ZodErrorMap[],
+      ctx.common.contextualErrorMap,
+      ctx.schemaErrorMap,
+      overrideMap,
+      overrideMap === defaultErrorMap ? undefined : defaultErrorMap,
+    ].filter((x) => !x) as ZodErrorMap[],
   });
   ctx.common.issues.push(issue);
 }
