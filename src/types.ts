@@ -444,8 +444,8 @@ export abstract class ZodType<
     return ZodUnion.create([this, option], this._def) as any;
   }
 
-  and<T extends ZodTypeAny>(incoming: T): ZodIntersection<this, T> {
-    return ZodIntersection.create(this, incoming, this._def);
+  or<T extends ZodTypeAny>(option: T): ZodUnion<[this, T]> {
+    return ZodUnion.create([this, option], this._def) as any;
   }
 
   transform<NewOut>(
