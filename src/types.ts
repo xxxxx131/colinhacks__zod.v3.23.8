@@ -1709,7 +1709,7 @@ export class ZodBigInt extends ZodType<bigint, ZodBigIntDef, bigint> {
   multipleOf(value: bigint, message?: errorUtil.ErrMessage) {
     return this._addCheck({
       kind: "multipleOf",
-      value,
+      factor: value,
       message: errorUtil.toString(message),
     });
   }
