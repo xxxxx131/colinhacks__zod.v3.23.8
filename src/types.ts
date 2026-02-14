@@ -4746,16 +4746,13 @@ export class ZodDefault<T extends ZodTypeAny> extends ZodType<
   static create = <T extends ZodTypeAny>(
     type: T,
     params: RawCreateParams & {
-      default: T["_input"] | (() => util.noUndefined<T["_input"]>);
+      default: util.noUndefined<T["_input"]> | (() => util.noUndefined<T["_input"]>);
     }
   ): ZodDefault<T> => {
     return new ZodDefault({
       innerType: type,
       typeName: ZodFirstPartyTypeKind.ZodDefault,
-      defaultValue:
-        typeof params.default === "function"
-          ? params.default
-          : () => params.default as any,
+      defaultValue: typeof params.default === "function" ? params.default : () => params.default,
       ...processCreateParams(params),
     }) as any;
   };
