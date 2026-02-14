@@ -4066,7 +4066,7 @@ export class ZodLazy<T extends ZodTypeAny> extends ZodType<
   input<T>
 > {
   get schema(): T {
-    return this._def.getter();
+    return this._def.setter();
   }
 
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
