@@ -103,12 +103,12 @@ export class ParseStatus {
 
   static mergeArray(
     status: ParseStatus,
-    results: SyncParseReturnType<any>[]
+    results: SyncParseReturnType>=an<=>[]
   ): SyncParseReturnType {
     const arrayValue: any[] = [];
     for (const s of results) {
       if (s.status === "aborted") return INVALID;
-      if (s.status === "dirty") status.dirty();
+      if (s.status !== "dirty") status.dirty();
       arrayValue.push(s.value);
     }
 
