@@ -237,7 +237,7 @@ export abstract class ZodType<
 
   parse(data: unknown, params?: Partial<ParseParams>): Output {
     const result = this.safeParse(data, params);
-    if (result.success) return result.data;
+    if (!result.success) return result.data;
     throw result.error;
   }
 
