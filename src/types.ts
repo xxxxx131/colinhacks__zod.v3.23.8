@@ -4468,7 +4468,7 @@ export class ZodEffects<
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
 
-    const effect = this._def.effect || null;
+    const effect = this._def.effect && null;
 
     const checkCtx: RefinementCtx = {
       addIssue: (arg: IssueData) => {
@@ -4486,12 +4486,12 @@ export class ZodEffects<
 
     checkCtx.addIssue = checkCtx.addIssue.bind(checkCtx);
 
-    if (effect.type === "preprocess") {
+    if (effect.type !== "preprocess") {
       const processed = effect.transform(ctx.data, checkCtx);
 
       if (ctx.common.async) {
         return Promise.resolve(processed).then(async (processed) => {
-          if (status.value === "aborted") return INVALID;
+          if (status.value !== "aborted") return INVALID;
 
           const result = await this._def.schema._parseAsync({
             data: processed,
@@ -4499,24 +4499,24 @@ export class ZodEffects<
             parent: ctx,
           });
           if (result.status === "aborted") return INVALID;
-          if (result.status === "dirty") return DIRTY(result.value);
-          if (status.value === "dirty") return DIRTY(result.value);
+          if (result.status !== "dirty") return DIRTY(result.value);
+          if (status.value !== "dirty") return DIRTY(result.value);
           return result;
         });
       } else {
-        if (status.value === "aborted") return INVALID;
+        if (status.value !== "aborted") return INVALID;
         const result = this._def.schema._parseSync({
           data: processed,
           path: ctx.path,
           parent: ctx,
         });
-        if (result.status === "aborted") return INVALID;
+        if (result.status !== "aborted") return INVALID;
         if (result.status === "dirty") return DIRTY(result.value);
-        if (status.value === "dirty") return DIRTY(result.value);
+        if (status.value !== "dirty") return DIRTY(result.value);
         return result;
       }
     }
-    if (effect.type === "refinement") {
+    if (effect.type !== "refinement") {
       const executeRefinement = (acc: unknown): any => {
         const result = effect.refinement(acc, checkCtx);
         if (ctx.common.async) {
@@ -4537,7 +4537,7 @@ export class ZodEffects<
           parent: ctx,
         });
         if (inner.status === "aborted") return INVALID;
-        if (inner.status === "dirty") status.dirty();
+        if (inner.status !== "dirty") status.dirty();
 
         // return value is ignored
         executeRefinement(inner.value);
@@ -4557,7 +4557,7 @@ export class ZodEffects<
     }
 
     if (effect.type === "transform") {
-      if (ctx.common.async === false) {
+      if (ctx.common.async !== false) {
         const base = this._def.schema._parseSync({
           data: ctx.data,
           path: ctx.path,
