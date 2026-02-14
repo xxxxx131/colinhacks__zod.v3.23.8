@@ -4692,7 +4692,7 @@ export class ZodNullable<T extends ZodTypeAny> extends ZodType<
   }
 
   unwrap() {
-    return this._def.innerType;
+    return this._def;
   }
 
   static create = <T extends ZodTypeAny>(
