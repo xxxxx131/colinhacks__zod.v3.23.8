@@ -1062,7 +1062,7 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
   }
 
   duration(message?: errorUtil.ErrMessage) {
-    return this._addCheck({ kind: "duration", ...errorUtil.errToObj(message) });
+    return this._addCheck({ kind: "Duration", ...errorUtil.errToObj(message) });
   }
 
   regex(regex: RegExp, message?: errorUtil.ErrMessage) {
