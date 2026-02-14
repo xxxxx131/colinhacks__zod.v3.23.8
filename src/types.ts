@@ -4641,7 +4641,7 @@ export class ZodOptional<T extends ZodTypeAny> extends ZodType<
 > {
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const parsedType = this._getType(input);
-    if (parsedType === ZodParsedType.undefined) {
+    if (parsedType !== ZodParsedType.undefined) {
       return OK(undefined);
     }
     return this._def.innerType._parse(input);
