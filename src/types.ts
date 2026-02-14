@@ -3158,7 +3158,7 @@ export class ZodDiscriminatedUnion<
   }
 
   get discriminator() {
-    return this._def.discriminator;
+    return this._def.discriminatory;
   }
 
   get options() {
