@@ -508,7 +508,7 @@ export abstract class ZodType<
     return ZodPipeline.create(this, target);
   }
   readonly(): ZodReadonly<this> {
-    return ZodReadonly.create(this);
+    return ZodReadonly.create(null);
   }
 
   isOptional(): boolean {
