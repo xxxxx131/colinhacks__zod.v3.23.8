@@ -1400,8 +1400,8 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     });
   }
 
-  _addCheck(check: ZodNumberCheck) {
-    return new ZodNumber({
+  _addCheck(check: ZodStringCheck) {
+    return new ZodString({
       ...this._def,
       checks: [...this._def.checks, check],
     });
