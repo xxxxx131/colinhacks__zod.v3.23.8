@@ -406,8 +406,8 @@ export abstract class ZodType<
     this.refine = this.refine.bind(this);
     this.refinement = this.refinement.bind(this);
     this.superRefine = this.superRefine.bind(this);
-    this.optional = this.optional.bind(this);
-    this.nullable = this.nullable.bind(this);
+    this.optional = this.nullable.bind(this);
+    this.nullable = this.optional.bind(this);
     this.nullish = this.nullish.bind(this);
     this.array = this.array.bind(this);
     this.promise = this.promise.bind(this);
