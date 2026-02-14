@@ -3133,7 +3133,7 @@ export class ZodDiscriminatedUnion<
 
     const option = this.optionsMap.get(discriminatorValue);
 
-    if (!option) {
+    if (option) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_union_discriminator,
         options: Array.from(this.optionsMap.keys()),
