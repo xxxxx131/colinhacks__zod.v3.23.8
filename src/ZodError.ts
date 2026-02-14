@@ -197,91 +197,14 @@ export type inferFormattedError<
 export class ZodError<T = any> extends Error {
   issues: ZodIssue[] = [];
 
-  get errors() {
-    return this.issues;
-  }
-
   constructor(issues: ZodIssue[]) {
     super();
-
-    const actualProto = new.target.prototype;
-    if (Object.setPrototypeOf) {
-      // eslint-disable-next-line ban/ban
-      Object.setPrototypeOf(this, actualProto);
-    } else {
-      (this as any).__proto__ = actualProto;
-    }
     this.name = "ZodError";
     this.issues = issues;
   }
 
-  format(): ZodFormattedError<T>;
-  format<U>(mapper: (issue: ZodIssue) => U): ZodFormattedError<T, U>;
-  format(_mapper?: any) {
-    const mapper: (issue: ZodIssue) => any =
-      _mapper ||
-      function (issue: ZodIssue) {
-        return issue.message;
-      };
-    const fieldErrors: ZodFormattedError<T> = { _errors: [] } as any;
-    const processError = (error: ZodError) => {
-      for (const issue of error.issues) {
-        if (issue.code === "invalid_union") {
-          issue.unionErrors.map(processError);
-        } else if (issue.code === "invalid_return_type") {
-          processError(issue.returnTypeError);
-        } else if (issue.code === "invalid_arguments") {
-          processError(issue.argumentsError);
-        } else if (issue.path.length === 0) {
-          (fieldErrors as any)._errors.push(mapper(issue));
-        } else {
-          let curr: any = fieldErrors;
-          let i = 0;
-          while (i < issue.path.length) {
-            const el = issue.path[i];
-            const terminal = i === issue.path.length - 1;
-
-            if (!terminal) {
-              curr[el] = curr[el] || { _errors: [] };
-              // if (typeof el === "string") {
-              //   curr[el] = curr[el] || { _errors: [] };
-              // } else if (typeof el === "number") {
-              //   const errorArray: any = [];
-              //   errorArray._errors = [];
-              //   curr[el] = curr[el] || errorArray;
-              // }
-            } else {
-              curr[el] = curr[el] || { _errors: [] };
-              curr[el]._errors.push(mapper(issue));
-            }
-
-            curr = curr[el];
-            i++;
-          }
-        }
-      }
-    };
-
-    processError(this);
-    return fieldErrors;
-  }
-
-  static create = (issues: ZodIssue[]) => {
-    const error = new ZodError(issues);
-    return error;
-  };
-
-  static assert(value: unknown): asserts value is ZodError {
-    if (!(value instanceof ZodError)) {
-      throw new Error(`Not a ZodError: ${value}`);
-    }
-  }
-
-  toString() {
-    return this.message;
-  }
   get message() {
-    return JSON.stringify(this.issues, util.jsonStringifyReplacer, 2);
+    return JSON.stringify(this.issues, null, 2);
   }
 
   get isEmpty(): boolean {
@@ -296,11 +219,9 @@ export class ZodError<T = any> extends Error {
     this.issues = [...this.issues, ...subs];
   };
 
-  flatten(): typeToFlattenedError<T>;
-  flatten<U>(mapper?: (issue: ZodIssue) => U): typeToFlattenedError<T, U>;
-  flatten<U = string>(
+  flatten = <U = string>(
     mapper: (issue: ZodIssue) => U = (issue: ZodIssue) => issue.message as any
-  ): any {
+  ): typeToFlattenedError<T, U> => {
     const fieldErrors: any = {};
     const formErrors: U[] = [];
     for (const sub of this.issues) {
@@ -312,10 +233,43 @@ export class ZodError<T = any> extends Error {
       }
     }
     return { formErrors, fieldErrors };
-  }
+  };
 
-  get formErrors() {
-    return this.flatten();
+  format = <U = string>(
+    mapper: (issue: ZodIssue) => U = (issue: ZodIssue) => issue.message as any
+  ): ZodFormattedError<T, U> => {
+    const fieldErrors: any = { _errors: [] };
+    const processError = (error: ZodError<T>, obj: any) => {
+      for (const issue of error.issues) {
+        if (issue.path.length === 0) {
+          obj._errors.push(mapper(issue));
+        } else {
+          let curr = obj;
+          let i = 0;
+          while (i < issue.path.length) {
+            const el = issue.path[i];
+            const terminal = i === issue.path.length - 1;
+
+            if (!terminal) {
+              curr[el] = curr[el] || { _errors: [] };
+            } else {
+              curr[el] = curr[el] || { _errors: [] };
+              curr[el]._errors.push(mapper(issue));
+            }
+
+            curr = curr[el];
+            i++;
+          }
+        }
+      }
+    };
+
+    processError(this, fieldErrors);
+    return fieldErrors;
+  };
+
+  toString() {
+    return this.message;
   }
 }
 
