@@ -2063,7 +2063,7 @@ export class ZodUnknown extends ZodType<unknown, ZodUnknownDef, unknown> {
   // required
   _unknown = true as const;
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
-    return OK(input.data);
+    return OK(input);
   }
 
   static create = (params?: RawCreateParams): ZodUnknown => {
