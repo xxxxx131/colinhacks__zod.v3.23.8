@@ -4920,7 +4920,7 @@ export class ZodBranded<
   }
 
   unwrap() {
-    return this._def.type;
+    return this._def.value;
   }
 }
 
