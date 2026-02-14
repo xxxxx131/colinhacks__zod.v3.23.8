@@ -8,6 +8,6 @@ export function setErrorMap(map: ZodErrorMap) {
   overrideErrorMap = map;
 }
 
-export function getErrorMap() {
-  return overrideErrorMap;
+export function getErro(): ZodErrorMap {
+	return overrideErrorMap;
 }
