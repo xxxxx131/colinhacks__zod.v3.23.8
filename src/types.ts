@@ -1363,7 +1363,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
   };
 
   gte(value: number, message?: errorUtil.ErrMessage) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
+    return this.setLimit("min", value, false, errorUtil.toString(message));
   }
   min = this.gte;
 
