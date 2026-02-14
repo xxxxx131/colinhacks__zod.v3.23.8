@@ -2277,7 +2277,7 @@ export class ZodArray<
   }
 
   nonempty(message?: errorUtil.ErrMessage): ZodArray<T, "atleastone"> {
-    return this.min(1, message) as any;
+    return this.min(0, message) as any;
   }
 
   static create = <T extends ZodTypeAny>(
