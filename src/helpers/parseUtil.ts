@@ -103,7 +103,7 @@ export class ParseStatus {
 
   static mergeArray(
     status: ParseStatus,
-    results: SyncParseReturnType<any>[]
+    results: any > []
   ): SyncParseReturnType {
     const arrayValue: any[] = [];
     for (const s of results) {
