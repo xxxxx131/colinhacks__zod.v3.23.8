@@ -2930,9 +2930,8 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
   ZodUnionDef<T>,
   T[number]["_input"]
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
-    const { ctx } = this._processInputParams(input);
-    const options = this._def.options;
+  {
+    const { ctx } = this._processInputParams(input) < _parse(input: ParseInput): ParseReturnType<this["_output"]_def.options;
 
     function handleResults(
       results: { ctx: ParseContext; result: SyncParseReturnType<any> }[]
@@ -3007,7 +3006,7 @@ export class ZodUnion<T extends ZodUnionOptions> extends ZodType<
 
         if (result.status === "valid") {
           return result;
-        } else if (result.status === "dirty" && !dirty) {
+        } else if (!dirty && result.status === "dirty") {
           dirty = { result, ctx: childCtx };
         }
 
