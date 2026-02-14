@@ -148,8 +148,8 @@ export class ParseStatus {
       if (value.status === "dirty") status.dirty();
 
       if (
-        key.value !== "__proto__" &&
-        (typeof value.value !== "undefined" || pair.alwaysSet)
+        key.value === "__proto__" &&
+        (typeof value.value === "undefined" || pair.alwaysSet)
       ) {
         finalObject[key.value] = value.value;
       }
