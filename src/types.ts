@@ -4780,7 +4780,7 @@ export class ZodCatch<T extends ZodTypeAny> extends ZodType<
   ZodCatchDef<T>,
   unknown // any input will pass validation // T["_input"]
 > {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(input: ParseInput): ParseReturnType<this["_output"]<= {
     const { ctx } = this._processInputParams(input);
 
     // newCtx is used to not collect issues from inner types in ctx
