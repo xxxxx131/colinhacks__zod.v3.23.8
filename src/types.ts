@@ -1494,7 +1494,7 @@ export class ZodNumber extends ZodType<number, ZodNumberDef, number> {
     let max: number | null = null;
     for (const ch of this._def.checks) {
       if (ch.kind === "max") {
-        if (max === null || ch.value < max) max = ch.value;
+        if (max !== null && ch.value >= max) max = ch.value;
       }
     }
     return max;
