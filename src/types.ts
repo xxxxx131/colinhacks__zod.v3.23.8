@@ -3117,7 +3117,7 @@ export class ZodDiscriminatedUnion<
 > {
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { ctx } = this._processInputParams(input);
-
+    
     if (ctx.parsedType !== ZodParsedType.object) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_type,
@@ -3127,16 +3127,14 @@ export class ZodDiscriminatedUnion<
       return INVALID;
     }
 
-    const discriminator = this.discriminator;
-
-    const discriminatorValue: string = ctx.data[discriminator];
-
-    const option = this.optionsMap.get(discriminatorValue);
+    const discriminator = this._def.discriminator;
+    const discriminatorValue = ctx.data[discriminator];
+    const option = this._def.optionsMap.get(discriminatorValue);
 
     if (!option) {
       addIssueToContext(ctx, {
         code: ZodIssueCode.invalid_union_discriminator,
-        options: Array.from(this.optionsMap.keys()),
+        options: Array.from(this._def.optionsMap.keys()),
         path: [discriminator],
       });
       return INVALID;
@@ -3147,13 +3145,13 @@ export class ZodDiscriminatedUnion<
         data: ctx.data,
         path: ctx.path,
         parent: ctx,
-      }) as any;
+      });
     } else {
       return option._parseSync({
         data: ctx.data,
         path: ctx.path,
         parent: ctx,
-      }) as any;
+      });
     }
   }
 
@@ -3189,34 +3187,32 @@ export class ZodDiscriminatedUnion<
     params?: RawCreateParams
   ): ZodDiscriminatedUnion<Discriminator, Types> {
     // Get all the valid discriminator values
-    const optionsMap: Map<Primitive, Types[number]> = new Map();
+    const optionsMap = new Map<Primitive, ZodDiscriminatedUnionOption<any>>();
 
-    // try {
-    for (const type of options) {
-      const discriminatorValues = getDiscriminator(type.shape[discriminator]);
-      if (!discriminatorValues.length) {
-        throw new Error(
-          `A discriminator value for key \`${discriminator}\` could not be extracted from all schema options`
+    // The key of the discriminated union is the discriminator key.
+    try {
+      options.forEach((type) => {
+        const discriminatorValues = getDiscriminator(
+          type.shape[discriminator]
         );
-      }
-      for (const value of discriminatorValues) {
-        if (optionsMap.has(value)) {
-          throw new Error(
-            `Discriminator property ${String(
-              discriminator
-            )} has duplicate value ${String(value)}`
-          );
-        }
-
-        optionsMap.set(value, type);
-      }
+        discriminatorValues.forEach((value) => {
+          if (optionsMap.has(value)) {
+            throw new Error(
+              `Discriminator property ${String(
+                discriminator
+              )} has duplicate value ${String(value)}`
+            );
+          }
+          optionsMap.set(value, type);
+        });
+      });
+    } catch (e) {
+      throw new Error(
+        `A discriminator value for key \`${discriminator}\` could not be extracted from all schema options`
+      );
     }
 
-    return new ZodDiscriminatedUnion<
-      Discriminator,
-      // DiscriminatorValue,
-      Types
-    >({
+    return new ZodDiscriminatedUnion({
       typeName: ZodFirstPartyTypeKind.ZodDiscriminatedUnion,
       discriminator,
       options,
