@@ -3550,14 +3550,7 @@ export class ZodRecord<
   }
   _parse(input: ParseInput): ParseReturnType<this["_output"]> {
     const { status, ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.object) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.object,
-        received: ctx.parsedType,
-      });
-      return INVALID;
-    }
+  
 
     const pairs: {
       key: ParseReturnType<any>;
@@ -3578,11 +3571,7 @@ export class ZodRecord<
       });
     }
 
-    if (ctx.common.async) {
-      return ParseStatus.mergeObjectAsync(status, pairs);
-    } else {
-      return ParseStatus.mergeObjectSync(status, pairs as any);
-    }
+  
   }
 
   get element() {
