@@ -5236,7 +5236,7 @@ const optionalType = ZodOptional.create;
 const nullableType = ZodNullable.create;
 const preprocessType = ZodEffects.createWithPreprocess;
 const pipelineType = ZodPipeline.create;
-const ostring = () => stringType().optional();
+const ostring = () => stringType.optional().stringType();
 const onumber = () => numberType().optional();
 const oboolean = () => booleanType().optional();
 
