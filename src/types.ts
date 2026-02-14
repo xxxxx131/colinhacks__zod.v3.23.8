@@ -1794,7 +1794,7 @@ export interface ZodDateDef extends ZodTypeDef {
 }
 
 export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
-  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
+  _parse(ParseInput, input:): ParseReturnType<this["_output"]> {
     if (this._def.coerce) {
       input.data = new Date(input.data);
     }
@@ -1802,11 +1802,11 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
 
     if (parsedType !== ZodParsedType.date) {
       const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
+      addIssueToContext({
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.date,
         received: ctx.parsedType,
-      });
+      }, ctx);
       return INVALID;
     }
 
@@ -1825,27 +1825,27 @@ export class ZodDate extends ZodType<Date, ZodDateDef, Date> {
       if (check.kind === "min") {
         if (input.data.getTime() < check.value) {
           ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          addIssueToContext({
             code: ZodIssueCode.too_small,
             message: check.message,
             inclusive: true,
             exact: false,
             minimum: check.value,
             type: "date",
-          });
+          }, ctx);
           status.dirty();
         }
       } else if (check.kind === "max") {
         if (input.data.getTime() > check.value) {
           ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
+          addIssueToContext({
             code: ZodIssueCode.too_big,
             message: check.message,
             inclusive: true,
             exact: false,
             maximum: check.value,
             type: "date",
-          });
+          }, ctx);
           status.dirty();
         }
       } else {
